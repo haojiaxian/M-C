@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HKC 团队 · 启动页</title>
+<style>
+  :root { --g:#79c437; --g2:#8ed94a; --y:#ffd166; --bg:#0a0f14; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; color:#e9f0e6;
+    font-family:"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 480px at 50% -10%, rgba(121,196,55,.22), transparent 70%),
+      linear-gradient(180deg,#0a0f14 0%,#0d141b 60%,#0a0f14 100%);
+    display:flex; flex-direction:column; align-items:center; padding:34px 18px 50px;
+  }
+  .card {
+    width:100%; max-width:760px; background:rgba(16,23,31,.86);
+    border:1px solid rgba(121,196,55,.28); border-radius:20px; padding:26px 26px 24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45); backdrop-filter:blur(6px);
+  }
+  .head { display:flex; align-items:center; gap:16px; }
+  .head img { width:76px; height:76px; border-radius:16px; border:2px solid rgba(121,196,55,.55); background:rgba(6,10,14,.7); padding:4px; object-fit:contain; }
+  .t1 { font-size:15px; letter-spacing:.22em; color:#9fb0a4; }
+  .t2 { font-size:31px; font-weight:800; line-height:1.15; margin-top:2px; }
+  .t2 b { color:var(--g2); }
+  .sub { margin-top:10px; font-size:13px; color:#9aa7a0; line-height:1.7; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .stat { flex:1 1 150px; background:rgba(10,16,22,.8); border:1px solid rgba(121,196,55,.22); border-radius:14px; padding:12px 14px; }
+  .stat .k { font-size:12px; color:#8b9a91; }
+  .stat .v { font-size:22px; font-weight:800; color:var(--g2); margin-top:4px; }
+  .stat .v.y { color:var(--y); }
+  .notice { margin-top:16px; padding:12px 14px; border-radius:14px; font-size:13px; line-height:1.7;
+    color:#ffe6a8; background:rgba(80,60,10,.4); border:1px solid rgba(255,209,102,.32); display:none; }
+  .notice.on { display:block; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 22px; border-radius:12px; font-size:15px; font-weight:700; text-decoration:none;
+    border:1px solid transparent; cursor:pointer; transition:.15s; }
+  .btn main, .btn.main { background:linear-gradient(180deg,#8ed94a,#6cb02e); color:#0a1508; border-color:#a5e968; }
+  .btn.main:hover { filter:brightness(1.07); }
+  .btn.ghost { background:rgba(10,16,22,.7); color:#dfe8dc; border-color:rgba(121,196,55,.35); }
+  .btn.ghost:hover { border-color:var(--g); color:#fff; }
+  .who { margin-top:18px; padding:14px; border-radius:14px; background:rgba(10,16,22,.7); border:1px solid rgba(121,196,55,.18); font-size:13px; line-height:1.8; }
+  .who b { color:var(--g2); }
+  .who .tag { display:inline-block; font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid rgba(121,196,55,.45); color:#b9ec8a; margin-left:8px; }
+  .who .tag.owner { border-color:rgba(255,209,102,.55); color:var(--y); }
+  .foot { margin-top:22px; font-size:12px; color:#6f7d75; text-align:center; line-height:1.8; }
+  .foot a { color:#8ed94a; text-decoration:none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <img src="hkc-team.png" alt="HKC">
+      <div>
+        <div class="t1">HKC TEAM · 团队专属启动页</div>
+        <div class="t2">欢迎回到 <b>HKC 团队</b></div>
+      </div>
+    </div>
+    <div class="sub">这是队员专用入口。先在这儿看一眼公告和本月登录，再进站开游戏。</div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">本月已登录</div><div class="v" id="mN">—</div></div>
+      <div class="stat"><div class="k">我的身份</div><div class="v y" id="roleV">游客</div></div>
+      <div class="stat"><div class="k">当前月份</div><div class="v y" id="mK">—</div></div>
+    </div>
+
+    <div class="notice" id="notice"></div>
+
+    <div class="btns">
+      <a class="btn main" href="index.html">进入我的世界站 →</a>
+      <a class="btn ghost" href="index.html#vbar">找版本开游戏</a>
+      <button class="btn ghost" id="joinBtn">加入 / 改我的资料</button>
+    </div>
+
+    <div class="who" id="who">正在读取本机身份…</div>
+
+    <div class="foot">
+      站长 <b style="color:#4da3ff">HAO_JIAXIANG</b> · 制作不易，想支持就进站的赞助区<br>
+      <a href="https://ifdian.net/a/hao0mc" target="_blank" rel="noopener">爱发电 · hao0mc</a>
+    </div>
+  </div>
+
+  <script src="count.js"></script>
+  <script>
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    var MONTH = window.MCCount ? MCCount.month : '';
+
+    $('mK').textContent = MONTH || '—';
+    if (window.MCCount) {
+      MCCount.start();
+      MCCount.onChange(function (n) { $('mN').textContent = n; });
+      MCCount.onNotice(function (text) {
+        var el = $('notice');
+        el.textContent = '群公告：' + text;
+        el.classList.add('on');
+      });
+    }
+
+    var team = null;
+    try { team = JSON.parse(localStorage.getItem('mc_team') || 'null'); } catch (e) {}
+    var mail = '';
+    try { mail = localStorage.getItem('mc_ms') || ''; } catch (e) {}
+
+    if (team && team.name) {
+      var owner = false;
+      try { owner = localStorage.getItem('mc_owner') === '1'; } catch (e) {}
+      $('roleV').textContent = owner ? '群主' : '队员';
+      $('who').innerHTML =
+        '你好，<b>' + esc(team.name) + '</b>' +
+        '<span class="tag' + (owner ? ' owner' : '') + '">' + (owner ? '群主' : '队员') + '</span>' +
+        '<br>擅长：' + esc(team.skill || '—') +
+        '<br>联系电话：' + esc(team.phone || '—') +
+        '<br>加入时间：' + (team.at ? new Date(team.at).toLocaleString('zh-CN') : '—') +
+        (mail ? '<br>已登录邮箱：' + esc(mail) : '');
+      $('joinBtn').textContent = '改我的资料';
+    } else {
+      $('roleV').textContent = '游客';
+      $('who').innerHTML = '你还不是队员。<b>点「加入 / 改我的资料」填名字、电话、擅长的编程类型、生日</b>，提交后右上角就会出现团队群，能和大家一起聊。';
+    }
+
+    $('joinBtn').onclick = function () { location.href = 'index.html?team=1'; };
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    if (window.MCCount) MCCount.publishLogin();
+  })();
+  </script>
+</body>
+</html>

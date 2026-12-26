@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的世界 · 网页版 全版本合集</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #101215; --panel: #1c1f24; --panel-2: #23272e; --line: #3a3f47;
+    --green: #5aa62a; --green-hi: #79c437; --text: #e8e8e6; --dim: #9aa0a6;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 50% -15%, #2a3540 0%, transparent 70%),
+      radial-gradient(900px 400px at 90% 110%, #1f2b1c 0%, transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    min-height: 100vh; padding: 48px 20px 60px; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* ===== 头部 ===== */
+  .head { text-align: center; margin-bottom: 34px; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .18em; color: #a8e07a;
+    border: 2px solid #3b5a29; background: rgba(90,166,42,.12); padding: 6px 12px; margin-bottom: 16px;
+  }
+  h1 { font-size: 40px; line-height: 1.2; letter-spacing: .04em; text-shadow: 3px 3px 0 #000; }
+  h1 .pix { color: var(--green-hi); }
+  .sub { color: var(--dim); margin-top: 12px; font-size: 14px; line-height: 1.8; }
+
+  /* ===== 制作署名与举报电话 ===== */
+  .maker {
+    text-align: center;
+    font-size: clamp(34px, 7.2vw, 66px);
+    font-weight: 900; line-height: 1.08; letter-spacing: .03em;
+    color: #fff; margin-bottom: 18px;
+    text-shadow: 4px 4px 0 #000, 0 0 26px rgba(121,196,55,.35);
+    word-break: break-all;
+  }
+  .maker .u { color: var(--green-hi); }
+  .report {
+    max-width: 900px; margin: 0 auto 36px;
+    text-align: center;
+    font-size: clamp(12px, 2.4vw, 15px); line-height: 2;
+    color: #cfd4d8;
+    border: 2px dashed #4a515a;
+    background: rgba(255,255,255,.025);
+    padding: 11px 16px;
+    word-break: break-all;
+  }
+  .report b { color: #ffd777; font-weight: 700; letter-spacing: .06em; }
+
+  /* ===== 分组 ===== */
+  section { margin-bottom: 30px; }
+  .group-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    border-left: 3px solid var(--green); padding-left: 10px;
+  }
+  .group-head h2 { font-size: 15px; letter-spacing: .12em; color: #b9e58f; font-weight: 600; }
+  .group-head span { font-size: 12px; color: #6f767d; }
+
+  .list { display: grid; gap: 10px; }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 2px solid var(--line); border-radius: 4px; padding: 16px 18px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.05), 0 4px 0 rgba(0,0,0,.3);
+  }
+  .row.hot { border-color: #4d7a2e; }
+  .name { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .t {
+    font-size: 11px; color: #cfd4d8; border: 1px solid var(--line);
+    background: #15181c; padding: 3px 8px; line-height: 1.4;
+  }
+  .t.g { color: #b6e88a; border-color: #46682c; background: rgba(90,166,42,.14); }
+  .t.y { color: #ffd777; border-color: #6a5320; background: rgba(255,200,80,.10); }
+  .desc { font-size: 13px; color: #a9b0b7; margin-top: 9px; line-height: 1.65; }
+
+  .go {
+    display: inline-block; white-space: nowrap; text-decoration: none;
+    font-size: 14px; font-weight: 700; letter-spacing: .05em; color: #fff;
+    background: linear-gradient(180deg, var(--green-hi), var(--green));
+    border: 2px solid #2c5215; border-radius: 3px; padding: 10px 20px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 4px 0 #24450f;
+    transition: transform .06s linear, box-shadow .06s linear, filter .15s;
+  }
+  .go:hover { filter: brightness(1.08); }
+  .go:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 1px 0 #24450f; }
+  .go.ghost {
+    background: linear-gradient(180deg, #3a4048, #2b3037); border-color: #14171b;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 4px 0 #101317; font-weight: 500;
+  }
+
+  /* ===== 通用区块 ===== */
+  .steps { counter-reset: s; list-style: none; display: grid; gap: 10px; }
+  .steps li {
+    counter-increment: s; position: relative; background: var(--panel);
+    border: 1px solid var(--line); padding: 12px 16px 12px 52px; font-size: 14px; line-height: 1.7; color: #d5d9dd;
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; line-height: 22px; text-align: center;
+    font-size: 12px; font-weight: 700; color: #0d1208; background: var(--green-hi); border-radius: 2px;
+  }
+  .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .key {
+    display: flex; align-items: center; gap: 10px; background: var(--panel);
+    border: 1px solid var(--line); padding: 10px 12px; font-size: 13px; color: #cfd4d8;
+  }
+  kbd {
+    font-family: Consolas, "Courier New", monospace; font-size: 12px; color: #fff;
+    background: #2f353d; border: 1px solid #4a515a; border-bottom-width: 3px; border-radius: 3px;
+    padding: 2px 7px; white-space: nowrap;
+  }
+  .notes { display: grid; gap: 10px; }
+  .note {
+    font-size: 13px; line-height: 1.8; color: #b9bfc5;
+    background: rgba(255,255,255,.03); border-left: 3px solid #4a515a; padding: 11px 14px;
+  }
+  .note b { color: #ffd777; font-weight: 600; }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid #262b31; font-size: 12px; color: #6f767d; line-height: 1.9; }
+  h2.plain {
+    font-size: 15px; letter-spacing: .14em; color: #b9e58f; margin-bottom: 14px;
+    padding-left: 10px; border-left: 3px solid var(--green);
+  }
+  @media (max-width: 620px) {
+    body { padding: 30px 14px 44px; }
+    h1 { font-size: 27px; }
+    .row { grid-template-columns: 1fr; gap: 12px; }
+    .go { display: block; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="maker">HAO<span class="u">_JIAXIANG</span> 制作</div>
+  <div class="report">
+    <b>要举报请拨打：</b>13612507069 或 18256641861 或 15612507069 或 15952669386 或 13256641861
+  </div>
+
+  <div class="head">
+    <div class="badge">8 个版本 · 免安装 · 免 Java</div>
+    <h1>我的<span class="pix">世界</span> · 网页版</h1>
+    <p class="sub">从 1.5.2 到 26.4，8 个版本全部离线可玩<br>存档保存在浏览器本地，关掉网页也不会丢</p>
+  </div>
+
+  <!-- ===== 2026 系列 ===== -->
+  <section>
+    <div class="group-head"><h2>2026 系列</h2><span>最新构建，界面最完整，体积也最大</span></div>
+    <div class="list">
+      <div class="row hot">
+        <div>
+          <div class="name">Minecraft 26.4</div>
+          <div class="tags"><span class="t g">最新</span><span class="t">78 MB</span><span class="t">首次加载最久</span></div>
+          <div class="desc">目前最新的构建，带皮肤、披风、Mods 入口，角落还有 Merry Xmas 彩蛋。</div>
+        </div>
+        <a class="go" href="games/minecraft-26.4.html">开始 →</a>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name">Minecraft 26.3</div>
+          <div class="tags"><span class="t">74 MB</span><span class="t">加载较久</span></div>
+          <div class="desc">26.4 的上一版，功能基本相同，想对比差异可以两个都开着玩。</div>
+        </div>
+        <a class="go ghost" href="games/minecraft-26.3.html">开始 →</a>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name">Minecraft 26.2</div>
+          <div class="tags"><span class="t">73 MB</span><span class="t">带皮肤</span></div>
+          <div class="desc">26 系列里较早的一版，皮肤支持和 26.3 / 26.4 一致。</div>
+        </div>
+        <a class="go ghost" href="games/minecraft-26.2.html">开始 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 经典版 ===== -->
+  <section>
+    <div class="group-head"><h2>经典正式版</h2><span>1.5.2 ~ 1.12.2，服务器最多、最稳</span></div>
+    <div class="list">
+      <div class="row hot">
+        <div>
+          <div class="name">Minecraft 1.8.8 <span style="font-size:12px;color:#9aa0a6;font-weight:400">WASM</span></div>
+          <div class="tags"><span class="t g">推荐</span><span class="t">16 MB</span><span class="t g">加载最快</span></div>
+          <div class="desc">日常玩的默认选项。单人/局域网都支持，PvP 服务器全兼容，低配机也跑得动。</div>
+        </div>
+        <a class="go" href="games/minecraft-1.8.8.html">开始 →</a>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name">Minecraft 1.8.8 <span style="font-size:12px;color:#9aa0a6;font-weight:400">JS</span></div>
+          <div class="tags"><span class="t">35 MB</span><span class="t y">老浏览器兼容</span></div>
+          <div class="desc">纯 JavaScript 版，不要求 WASM 支持。浏览器版本很老、上面那个打不开时用这个，代价是帧数低一些。</div>
+        </div>
+        <a class="go ghost" href="games/minecraft-1.8.8-js.html">开始 →</a>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name">Minecraft 1.12.2 <span style="font-size:12px;color:#9aa0a6;font-weight:400">WASM</span></div>
+          <div class="tags"><span class="t g">内容最多</span><span class="t">22 MB</span></div>
+          <div class="desc">1.12.2 原版内容：彩色混凝土、鹦鹉、配方书都在，跑起来也顺。</div>
+        </div>
+        <a class="go ghost" href="games/minecraft-1.12.2.html">开始 →</a>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name">Minecraft 1.12.2 <span style="font-size:12px;color:#9aa0a6;font-weight:400">JS</span></div>
+          <div class="tags"><span class="t">43 MB</span><span class="t y">比较慢</span></div>
+          <div class="desc">1.12.2 的 JS 移植版，只在 WASM 版跑不起来时作为备选。</div>
+        </div>
+        <a class="go ghost" href="games/minecraft-1.12.2-js.html">开始 →</a>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name">Minecraft 1.5.2</div>
+          <div class="tags"><span class="t">22 MB</span><span class="t">初代</span></div>
+          <div class="desc">最早的一版移植，红石和刷怪塔玩法经典，界面比较朴素。进去先按任意键开启声音。</div>
+        </div>
+        <a class="go ghost" href="games/minecraft-1.5.2.html">开始 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 怎么选 ===== -->
+  <section>
+    <h2 class="plain">不知道该点哪个？</h2>
+    <div class="notes">
+      <div class="note">只是想随便玩玩 → <b>1.8.8（WASM）</b>，16 MB 十几秒就进去。</div>
+      <div class="note">想玩 1.12 的方块和生物 → <b>1.12.2（WASM）</b>。</div>
+      <div class="note">想要皮肤、新界面、Mods 按钮 → <b>26.4</b>，但第一次打开要等一两分钟。</div>
+      <div class="note">浏览器很老或者打不开 → 换同名带 <b>JS</b> 的版本，牺牲帧数换兼容。</div>
+    </div>
+  </section>
+
+  <!-- ===== 开世界流程 ===== -->
+  <section>
+    <h2 class="plain">进去之后怎么开世界</h2>
+    <ol class="steps">
+      <li>点某个版本的「开始」，等进度条跑完，出现带背景的主菜单。</li>
+      <li>点 <kbd>Singleplayer</kbd> → <kbd>Create New World</kbd>。</li>
+      <li>世界名随便写，种子留空就是随机地图；模式选创造或生存。</li>
+      <li>点 <kbd>Create New World</kbd>，等地形生成完就能玩。</li>
+    </ol>
+  </section>
+
+  <!-- ===== 操作 ===== -->
+  <section>
+    <h2 class="plain">操作键位</h2>
+    <div class="keys">
+      <div class="key"><kbd>W A S D</kbd> 移动</div>
+      <div class="key"><kbd>空格</kbd> 跳跃 / 上升</div>
+      <div class="key"><kbd>Shift</kbd> 潜行 / 下降</div>
+      <div class="key"><kbd>鼠标左键</kbd> 挖掘 / 攻击</div>
+      <div class="key"><kbd>鼠标右键</kbd> 放置方块 / 使用</div>
+      <div class="key"><kbd>E</kbd> 背包</div>
+      <div class="key"><kbd>1 ~ 9</kbd> 快捷栏</div>
+      <div class="key"><kbd>T</kbd> 聊天框</div>
+      <div class="key"><kbd>F3</kbd> 调试信息</div>
+      <div class="key"><kbd>F11</kbd> 全屏</div>
+      <div class="key"><kbd>Esc</kbd> 菜单 / 释放鼠标</div>
+    </div>
+  </section>
+
+  <!-- ===== 注意事项 ===== -->
+  <section>
+    <h2 class="plain">几个要注意的点</h2>
+    <div class="notes">
+      <div class="note"><b>每个版本的存档是分开的。</b>1.8.8 和 1.12.2 的世界互不相通，换版本要重新开档；导出备份在单人世界列表里。</div>
+      <div class="note"><b>存档存在浏览器本地。</b>换浏览器、无痕模式、清理浏览数据都会丢。</div>
+      <div class="note"><b>26 系列第一次加载慢。</b>文件七八十 MB，要先解压，等一两分钟是正常的，之后就快了。</div>
+      <div class="note"><b>1.5.2 进去先随便按个键。</b>它会先停在「press any key to enable sound」，按一下键才进主菜单。</div>
+      <div class="note"><b>基岩版（Cronus）没放进来。</b>那个客户端要求服务器返回 COOP / COEP 跨域隔离响应头，双击本地文件和 GitHub Pages 都满足不了，放进来也是黑屏。要玩得用带响应头的本地服务器跑，需要的话我再给你配。</div>
+      <div class="note"><b>Beta 1.7.3 / Alpha / Indev 没有放进来。</b>这几个老版本官方只提供在线版，要连他们的服务器，没有离线文件可以打包。</div>
+      <div class="note"><b>1.6.4 整合包也没放。</b>那是独立的多窗口启动器，几十个模组包各自几百 MB，不适合塞进这个文件夹。</div>
+      <div class="note"><b>想挂到网站上。</b>把整个文件夹传上去，保持 <code>index.html</code> 和 <code>games/</code> 的层级不变；注意单个文件超过 50 MB 的不少，GitHub 能传但首次加载会明显变慢。</div>
+    </div>
+  </section>
+
+  <footer>
+    本地版：双击本文件即可打开，不需要联网。<br>
+    页面里的游戏客户端来自 Eaglercraft（浏览器版 Minecraft 项目），仅供个人离线体验。
+  </footer>
+
+</div>
+</body>
+</html>

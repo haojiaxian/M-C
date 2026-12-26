@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAO_JIAXIANG 模组商店</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #101215; --panel: #1c1f24; --panel-2: #23272e; --line: #3a3f47;
+    --green: #5aa62a; --green-hi: #79c437; --text: #e8e8e6; --dim: #9aa0a6;
+    --blue: #4da6ff;
+  }
+  html { background: #080c11; }
+  body {
+    color: var(--text); background: transparent;
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    min-height: 100vh; padding: 26px 20px 56px; -webkit-font-smoothing: antialiased;
+  }
+  #bgvid { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; background: #080c11; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(120% 75% at 50% 0%, rgba(6,10,14,.18) 0%, rgba(6,10,14,.62) 55%, rgba(6,10,14,.86) 100%),
+      linear-gradient(180deg, rgba(6,10,14,.42) 0%, rgba(6,10,14,.80) 100%);
+  }
+  .wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .go {
+    display: inline-block; white-space: nowrap; text-decoration: none; cursor: pointer; font: inherit;
+    font-size: 14px; font-weight: 700; letter-spacing: .05em; color: #fff; text-align: center;
+    background: linear-gradient(180deg, var(--green-hi), var(--green));
+    border: 2px solid #2c5215; border-radius: 3px; padding: 9px 18px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 4px 0 #24450f;
+    transition: transform .1s ease, filter .12s ease, box-shadow .12s ease;
+  }
+  .go:hover { filter: brightness(1.1) saturate(1.05); transform: translateY(-1px); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 6px 0 #24450f, 0 10px 22px rgba(0,0,0,.4); }
+  .go:active { transform: translateY(1px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 2px 0 #24450f; }
+  .go.ghost {
+    background: linear-gradient(180deg, #3a4048, #2b3037); border-color: #14171b; font-weight: 500;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 4px 0 #101317;
+  }
+
+  .maker {
+    font-size: clamp(22px, 4.2vw, 36px); font-weight: 900; line-height: 1.1; letter-spacing: .03em;
+    color: #fff; text-shadow: 4px 4px 0 #05080a, 8px 8px 0 rgba(0,0,0,.45), 0 0 30px rgba(77,166,255,.30);
+  }
+  .maker .u { color: var(--blue); text-shadow: 4px 4px 0 #05080a, 8px 8px 0 rgba(0,0,0,.45), 0 0 30px rgba(77,166,255,.75); }
+
+  .head { text-align: center; margin: 4px 0 20px; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .12em; color: #a8e07a;
+    border: 2px solid #3b5a29; background: rgba(90,166,42,.14); padding: 6px 12px; margin-bottom: 10px;
+    border-radius: 4px; backdrop-filter: blur(6px);
+  }
+  h1 { font-size: clamp(24px, 4.6vw, 34px); line-height: 1.2; letter-spacing: .04em; text-shadow: 4px 4px 0 #05080a, 0 0 30px rgba(121,196,55,.22); }
+  h1 .pix { color: var(--green-hi); }
+
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+  #q {
+    flex: 1 1 280px; min-width: 200px; font: inherit; font-size: 14px; color: #e9edf1;
+    background: rgba(18,22,27,.86); border: 1px solid rgba(255,255,255,.12); border-radius: 8px;
+    padding: 11px 14px; outline: none; backdrop-filter: blur(8px);
+  }
+  #q:focus { border-color: rgba(121,196,55,.55); box-shadow: 0 0 0 3px rgba(121,196,55,.12); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font: inherit; font-size: 13px; cursor: pointer; color: #cfd4d8;
+    background: rgba(24,29,35,.86); border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+    padding: 8px 15px; backdrop-filter: blur(8px); transition: all .12s ease;
+  }
+  .chip:hover { border-color: rgba(121,196,55,.45); color: #eaf7dd; }
+  .chip.on { background: linear-gradient(180deg, var(--green-hi), var(--green)); border-color: #2c5215; color: #0e1a08; font-weight: 700; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 18px; font-size: 12px; color: var(--dim); }
+  select {
+    font: inherit; font-size: 12.5px; color: #dfe6ec; cursor: pointer;
+    background: rgba(18,22,27,.9); border: 1px solid rgba(255,255,255,.12); border-radius: 7px;
+    padding: 7px 10px; outline: none;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .card {
+    display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: start;
+    background: linear-gradient(180deg, rgba(26,31,37,.82), rgba(17,21,25,.9));
+    border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 14px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: rgba(121,196,55,.45); box-shadow: 0 12px 28px rgba(0,0,0,.45), inset 0 0 0 1px rgba(121,196,55,.12); }
+  .ic {
+    width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #0b0e12;
+    border: 1px solid rgba(255,255,255,.14); box-shadow: 0 4px 12px rgba(0,0,0,.45);
+  }
+  .cn { font-size: 15px; font-weight: 700; letter-spacing: .02em; line-height: 1.35; word-break: break-word; }
+  .au { font-size: 11.5px; color: #7f8891; margin-top: 2px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .t { font-size: 11px; color: #cfd4d8; border: 1px solid var(--line); background: #15181c; padding: 2px 7px; line-height: 1.5; border-radius: 3px; }
+  .t.g { color: #b6e88a; border-color: #46682c; background: rgba(90,166,42,.14); }
+  .t.b { color: #9ccdff; border-color: #2b4d6e; background: rgba(77,166,255,.12); }
+  .t.y { color: #ffd777; border-color: #6a5320; background: rgba(255,200,80,.10); }
+  .cd { font-size: 12.5px; color: #a9b0b7; margin: 8px 0 12px; line-height: 1.6; min-height: 38px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .dl { display: block; width: 100%; font-size: 13px; padding: 8px 10px; }
+
+  .more { text-align: center; margin-top: 18px; }
+  .empty { text-align: center; color: #8b939b; font-size: 14px; padding: 40px 0; line-height: 2; }
+
+  .mask { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
+    background: rgba(3,6,9,.78); backdrop-filter: blur(4px); padding: 20px; }
+  .mask.on { display: flex; }
+  .sheet { width: 100%; max-width: 620px; max-height: 84vh; overflow: auto;
+    background: linear-gradient(180deg, #1d2228, #12161a); border: 1px solid #3a424b; border-radius: 12px; padding: 18px; }
+  .sheet h3 { font-size: 16px; margin-bottom: 4px; }
+  .sheet .sb { font-size: 12px; color: #8b939b; margin-bottom: 12px; }
+  .vrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #262d34; font-size: 12.5px; }
+  .vrow .vn { font-weight: 700; color: #e6f5d8; }
+  .vrow .vg { color: #8b939b; font-size: 11.5px; }
+  .vrow .vsz { color: #6f7881; font-size: 11.5px; margin-left: auto; }
+  .vrow .go { padding: 6px 14px; font-size: 12px; }
+
+  footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid #262b31; font-size: 12px; color: #7d858d; line-height: 1.9; text-align: center; }
+  @media (max-width: 520px) {
+    body { padding: 18px 12px 44px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<video id="bgvid" autoplay muted loop playsinline preload="auto" src="bg.mp4"></video>
+<div class="wrap">
+
+  <div class="topbar">
+    <button class="go ghost" onclick="location.href='index.html'">← 返回首页</button>
+    <div class="maker">HAO<span class="u">_JIAXIANG</span> 模组商店</div>
+  </div>
+
+  <div class="head">
+    <div class="badge" id="cnt">正在读取全网模组…</div>
+    <h1>模组 <span class="pix">商店</span></h1>
+  </div>
+
+  <div class="bar">
+    <input id="q" placeholder="搜模组名字，比如 sodium / jei / 光影 / 整合包" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="filters">
+    版本 <select id="gv"><option value="">全部版本</option></select>
+    加载器 <select id="ld"></select>
+    排序 <select id="idx">
+      <option value="relevance">相关度</option>
+      <option value="downloads">下载最多</option>
+      <option value="follows">收藏最多</option>
+      <option value="newest">最新发布</option>
+      <option value="updated">最近更新</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">没有匹配的模组</div>
+  <div class="more" id="more" style="display:none"><button class="go ghost" id="morebtn">加载更多</button></div>
+
+  <footer>全部模组实时来自 Modrinth（全网上万个模组 / 光影 / 整合包 / 资源包），点下载直接存到你的下载文件夹 · 版权归各作者 · HAO_JIAXIANG 制作</footer>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet">
+    <h3 id="mtitle">选择版本</h3>
+    <div class="sb" id="msub"></div>
+    <div id="mbody"></div>
+    <div style="margin-top:14px"><button class="go ghost" id="mclose">关闭</button></div>
+  </div>
+</div>
+
+<script>
+var API = 'https://api.modrinth.com/v2';
+var TYPES = [
+  { k: 'mod', n: '模组' },
+  { k: 'shader', n: '光影' },
+  { k: 'modpack', n: '整合包' },
+  { k: 'resourcepack', n: '资源包' }
+];
+var LOADERS = {
+  mod: ['fabric', 'forge', 'neoforge', 'quilt'],
+  modpack: ['fabric', 'forge', 'neoforge', 'quilt'],
+  shader: ['iris', 'optifine', 'canvas'],
+  resourcepack: ['minecraft']
+};
+var st = { type: 'mod', q: '', gv: '', ld: '', idx: 'relevance', offset: 0, total: 0, loading: false, list: [] };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function num(n) { return n >= 10000 ? (n / 10000).toFixed(1) + ' 万' : String(n); }
+function fsize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'; }
+
+/* ---- 顶部类型 chips ---- */
+var chips = $('chips');
+TYPES.forEach(function (t) {
+  var b = document.createElement('button');
+  b.className = 'chip' + (t.k === st.type ? ' on' : '');
+  b.textContent = t.n;
+  b.dataset.k = t.k;
+  b.onclick = function () {
+    st.type = t.k; st.offset = 0; st.ld = ''; paintChips(); paintLoaders(); render();
+  };
+  chips.appendChild(b);
+});
+function paintChips() {
+  Array.prototype.forEach.call(chips.children, function (b) {
+    b.className = 'chip' + (b.dataset.k === st.type ? ' on' : '');
+  });
+}
+function paintLoaders() {
+  var sel = $('ld');
+  sel.innerHTML = '<option value="">全部加载器</option>';
+  (LOADERS[st.type] || []).forEach(function (l) {
+    var o = document.createElement('option');
+    o.value = l; o.textContent = l;
+    sel.appendChild(o);
+  });
+}
+paintLoaders();
+
+/* ---- 游戏版本下拉（真实版本号） ---- */
+fetch(API + '/tag/game_version')
+  .then(function (r) { return r.json(); })
+  .then(function (list) {
+    var sel = $('gv');
+    list.filter(function (v) { return v.version_type === 'release'; })
+      .slice(0, 40)
+      .forEach(function (v) {
+        var o = document.createElement('option');
+        o.value = v.version; o.textContent = v.version;
+        sel.appendChild(o);
+      });
+  })
+  .catch(function () {});
+
+/* ---- 搜索 ---- */
+function facets() {
+  var f = [['project_type:' + st.type]];
+  if (st.ld) f.push(['categories:' + st.ld]);
+  if (st.gv) f.push(['versions:' + st.gv]);
+  return JSON.stringify(f);
+}
+
+function load(reset) {
+  if (st.loading) return;
+  st.loading = true;
+  if (reset) { st.offset = 0; st.list = []; $('grid').innerHTML = ''; }
+  $('cnt').textContent = '正在读取全网模组…';
+  var url = API + '/search?query=' + encodeURIComponent(st.q) +
+    '&limit=20&offset=' + st.offset +
+    '&index=' + st.idx +
+    '&facets=' + encodeURIComponent(facets());
+  fetch(url, { headers: { 'User-Agent': 'hao-mc-site/1.0' } })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      st.total = d.total_hits || 0;
+      d.hits.forEach(function (h) { st.list.push(h); });
+      st.offset = st.list.length;
+      paint();
+      $('cnt').textContent = '共 ' + num(st.total) + ' 个结果 · 实时来自 Modrinth';
+      st.loading = false;
+    })
+    .catch(function (e) {
+      st.loading = false;
+      $('cnt').textContent = '读取失败，检查一下网络';
+      $('empty').style.display = 'block';
+      $('empty').innerHTML = '连不上 Modrinth（' + esc(e.message) + '）<br>检查网络后再点下面的按钮重试';
+      $('more').style.display = 'block';
+      $('morebtn').textContent = '重试';
+    });
+}
+
+function paint() {
+  var html = st.list.map(function (h) {
+    var cats = (h.display_categories || h.categories || []).slice(0, 3);
+    var tags = cats.map(function (c) { return '<span class="t g">' + esc(c) + '</span>'; }).join('');
+    if (h.versions && h.versions.length) {
+      tags += '<span class="t b">' + esc(h.versions[h.versions.length - 1]) + (h.versions.length > 1 ? '+' + (h.versions.length - 1) : '') + '</span>';
+    }
+    tags += '<span class="t y">↓ ' + num(h.downloads || 0) + '</span>';
+    var icon = h.icon_url ? '<img class="ic" src="' + esc(h.icon_url) + '" alt="" loading="lazy">'
+      : '<div class="ic"></div>';
+    return '<div class="card">' + icon +
+      '<div>' +
+        '<div class="cn">' + esc(h.title) + '</div>' +
+        '<div class="au">' + esc(h.author || '') + '</div>' +
+        '<div class="tags">' + tags + '</div>' +
+        '<div class="cd">' + esc(h.description || '') + '</div>' +
+        '<button class="go dl" data-slug="' + esc(h.slug) + '" data-name="' + esc(h.title) + '">下载</button>' +
+      '</div></div>';
+  }).join('');
+
+  $('grid').innerHTML = st.list.length ? html : '';
+  $('empty').style.display = st.list.length ? 'none' : 'block';
+  if (!st.list.length) $('empty').textContent = '没有匹配的模组';
+  $('more').style.display = st.list.length && st.list.length < st.total ? 'block' : (st.list.length ? 'block' : 'none');
+  $('morebtn').textContent = st.list.length < st.total ? '加载更多（已 ' + st.list.length + ' / ' + num(st.total) + '）' : '没有更多了';
+
+  Array.prototype.forEach.call($('grid').querySelectorAll('button[data-slug]'), function (b) {
+    b.onclick = function () { openVersions(b.dataset.slug, b.dataset.name); };
+  });
+}
+
+/* ---- 下载：拉真实文件 ---- */
+function openVersions(slug, title) {
+  $('mask').classList.add('on');
+  $('mtitle').textContent = title;
+  $('msub').textContent = '正在读取可用文件…';
+  $('mbody').innerHTML = '';
+  fetch(API + '/project/' + encodeURIComponent(slug) + '/version')
+    .then(function (r) { return r.json(); })
+    .then(function (vs) {
+      var list = vs.filter(function (v) {
+        if (st.gv && (v.game_versions || []).indexOf(st.gv) < 0) return false;
+        if (st.ld && (v.loaders || []).indexOf(st.ld) < 0) return false;
+        return true;
+      });
+      if (!list.length) list = vs.slice(0, 10);
+      $('msub').textContent = (st.gv ? st.gv + ' · ' : '') + (st.ld ? st.ld + ' · ' : '') + '共 ' + vs.length + ' 个版本，下面挑一个 ' + (st.type === 'shader' ? '（光影包放 shaderpacks 文件夹）' : st.type === 'modpack' ? '（整合包用启动器导入）' : '（放 mods 文件夹）');
+      $('mbody').innerHTML = list.slice(0, 12).map(function (v) {
+        var f = (v.files || []).filter(function (x) { return x.primary; })[0] || (v.files || [])[0] || {};
+        var gvs = (v.game_versions || []).slice(-3).join(' / ');
+        return '<div class="vrow">' +
+          '<div><div class="vn">' + esc(v.version_number || v.name) + '</div>' +
+          '<div class="vg">' + esc(gvs) + ' · ' + esc((v.loaders || []).join('/')) + '</div></div>' +
+          '<span class="vsz">' + (f.size ? fsize(f.size) : '') + '</span>' +
+          (f.url ? '<a class="go" href="' + esc(f.url) + '" download="' + esc(f.filename) + '">下载</a>' : '') +
+          '</div>';
+      }).join('');
+    })
+    .catch(function () { $('msub').textContent = '读取失败，检查网络后重试'; });
+}
+
+$('mclose').onclick = function () { $('mask').classList.remove('on'); };
+$('mask').onclick = function (e) { if (e.target === this) this.classList.remove('on'); };
+
+/* ---- 交互 ---- */
+var tmr = null;
+$('q').addEventListener('input', function (e) {
+  clearTimeout(tmr);
+  var v = e.target.value;
+  tmr = setTimeout(function () { st.q = v; load(true); }, 320);
+});
+$('gv').onchange = function (e) { st.gv = e.target.value; load(true); };
+$('ld').onchange = function (e) { st.ld = e.target.value; load(true); };
+$('idx').onchange = function (e) { st.idx = e.target.value; load(true); };
+$('morebtn').onclick = function () { load(false); };
+
+load(true);
+</script>
+</body>
+</html>

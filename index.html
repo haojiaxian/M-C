@@ -1,0 +1,3844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的世界 · 网页版 全版本合集</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #101215; --panel: #1c1f24; --panel-2: #23272e; --line: #3a3f47;
+    --green: #5aa62a; --green-hi: #79c437; --text: #e8e8e6; --dim: #9aa0a6;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 50% -15%, #2a3540 0%, transparent 70%),
+      radial-gradient(900px 400px at 90% 110%, #1f2b1c 0%, transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    min-height: 100vh; padding: 48px 20px 60px; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* ===== 头部 ===== */
+  .head { text-align: center; margin-bottom: 34px; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .18em; color: #a8e07a;
+    border: 2px solid #3b5a29; background: rgba(90,166,42,.12); padding: 6px 12px; margin-bottom: 16px;
+  }
+  h1 { font-size: 40px; line-height: 1.2; letter-spacing: .04em; text-shadow: 3px 3px 0 #000; }
+  h1 .pix { color: var(--green-hi); }
+  .sub { color: var(--dim); margin-top: 12px; font-size: 14px; line-height: 1.8; }
+
+  /* ===== 制作署名与举报电话 ===== */
+  .maker {
+    text-align: center;
+    font-size: clamp(34px, 7.2vw, 66px);
+    font-weight: 900; line-height: 1.08; letter-spacing: .03em;
+    color: #fff; margin-bottom: 18px;
+    text-shadow: 4px 4px 0 #000, 0 0 26px rgba(121,196,55,.35);
+    word-break: break-all;
+  }
+  .maker .u { color: #4da6ff; text-shadow: 4px 4px 0 #05080a, 8px 8px 0 rgba(0,0,0,.45), 0 0 30px rgba(77,166,255,.75); }
+  .report {
+    max-width: 900px; margin: 0 auto 36px;
+    text-align: center;
+    font-size: clamp(12px, 2.4vw, 15px); line-height: 2;
+    color: #cfd4d8;
+    border: 2px dashed #4a515a;
+    background: rgba(255,255,255,.025);
+    padding: 11px 16px;
+    word-break: break-all;
+  }
+  .report b { color: #ffd777; font-weight: 700; letter-spacing: .06em; }
+
+  /* ===== 分组 ===== */
+  section { margin-bottom: 30px; }
+  .group-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    border-left: 3px solid var(--green); padding-left: 10px;
+  }
+  .group-head h2 { font-size: 15px; letter-spacing: .12em; color: #b9e58f; font-weight: 600; }
+  .group-head span { font-size: 12px; color: #6f767d; }
+
+  .list { display: grid; gap: 10px; }
+  .row {
+    display: grid; grid-template-columns: 132px 1fr auto; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 2px solid var(--line); border-radius: 4px; padding: 16px 18px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.05), 0 4px 0 rgba(0,0,0,.3);
+  }
+  .row.hot { border-color: #4d7a2e; }
+  .acts { display: flex; flex-direction: column; gap: 8px; }
+  .acts .go { width: 100%; }
+  .name { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .t {
+    font-size: 11px; color: #cfd4d8; border: 1px solid var(--line);
+    background: #15181c; padding: 3px 8px; line-height: 1.4;
+  }
+  .t.g { color: #b6e88a; border-color: #46682c; background: rgba(90,166,42,.14); }
+  .t.y { color: #ffd777; border-color: #6a5320; background: rgba(255,200,80,.10); }
+  .thumb {
+    width: 132px; height: 84px; display: block; object-fit: contain; object-position: center;
+    border: 1px solid rgba(255,255,255,.16); border-radius: 6px; background: #0b0e12;
+    box-shadow: 0 4px 12px rgba(0,0,0,.45); padding: 2px;
+  }
+  .thumb.retro {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    object-fit: initial; padding: 4px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 6px, transparent 6px 12px),
+      linear-gradient(160deg, #2c3d24, #161c12 70%);
+    border-color: rgba(121,196,55,.35);
+  }
+  .thumb.retro span { font-size: 11px; line-height: 1.35; color: #cfe8b4; letter-spacing: .06em; font-weight: 700; }
+  .meta { font-size: 12px; color: #8f979e; margin-top: 6px; line-height: 1.7; }
+  .meta b { color: #b9bfc5; font-weight: 500; }
+  .desc { font-size: 13px; color: #a9b0b7; margin-top: 9px; line-height: 1.65; }
+
+  .go {
+    display: inline-block; white-space: nowrap; text-decoration: none;
+    font-size: 14px; font-weight: 700; letter-spacing: .05em; color: #fff;
+    background: linear-gradient(180deg, var(--green-hi), var(--green));
+    border: 2px solid #2c5215; border-radius: 3px; padding: 10px 20px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 4px 0 #24450f;
+    transition: transform .06s linear, box-shadow .06s linear, filter .15s;
+  }
+  .go:hover { filter: brightness(1.08); }
+  .go:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 1px 0 #24450f; }
+  .go.ghost {
+    background: linear-gradient(180deg, #3a4048, #2b3037); border-color: #14171b;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 4px 0 #101317; font-weight: 500;
+  }
+
+  /* ===== 通用区块 ===== */
+  .steps { counter-reset: s; list-style: none; display: grid; gap: 10px; }
+  .steps li {
+    counter-increment: s; position: relative; background: var(--panel);
+    border: 1px solid var(--line); padding: 12px 16px 12px 52px; font-size: 14px; line-height: 1.7; color: #d5d9dd;
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; line-height: 22px; text-align: center;
+    font-size: 12px; font-weight: 700; color: #0d1208; background: var(--green-hi); border-radius: 2px;
+  }
+  .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .key {
+    display: flex; align-items: center; gap: 10px; background: var(--panel);
+    border: 1px solid var(--line); padding: 10px 12px; font-size: 13px; color: #cfd4d8;
+  }
+  kbd {
+    font-family: Consolas, "Courier New", monospace; font-size: 12px; color: #fff;
+    background: #2f353d; border: 1px solid #4a515a; border-bottom-width: 3px; border-radius: 3px;
+    padding: 2px 7px; white-space: nowrap;
+  }
+  .notes { display: grid; gap: 10px; }
+  .note {
+    font-size: 13px; line-height: 1.8; color: #b9bfc5;
+    background: rgba(255,255,255,.03); border-left: 3px solid #4a515a; padding: 11px 14px;
+  }
+  .note b { color: #ffd777; font-weight: 600; }
+  .modbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0 20px; }
+  .modbar button, button.go { font: inherit; cursor: pointer; }
+  .modcount { font-size: 12px; color: #8b939b; }
+  .mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none;
+    align-items: center; justify-content: center; padding: 20px; z-index: 99;
+  }
+  .mask.on { display: flex; }
+  .modal {
+    width: min(560px, 100%); max-height: 80vh; overflow: auto;
+    background: #14181d; border: 1px solid #2e353d; border-radius: 12px; padding: 20px;
+  }
+  .mtitle { font-size: 16px; color: #fff; font-weight: 700; margin-bottom: 10px; }
+  .mhint { font-size: 12px; color: #7d858d; margin-bottom: 14px; line-height: 1.7; }
+  .vlist { display: grid; gap: 8px; }
+  .vrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #1b2026; border: 1px solid #2a3138; border-radius: 8px; padding: 10px 12px;
+  }
+  .vleft { display: flex; flex-direction: column; gap: 3px; }
+  .vname { font-size: 13px; color: #e6e9ec; }
+  .vtag { font-size: 11px; color: #7d858d; }
+  .vbtn { font: inherit; font-size: 12px; cursor: pointer; padding: 6px 12px; border-radius: 6px; border: 1px solid #3d7a2b; background: #4f8f2f; color: #fff; }
+  .vbtn.off { background: transparent; border-color: #3a4149; color: #8b939b; cursor: default; }
+  .vbtn.del { background: #8a3131; border-color: #a04040; }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    background: #1f2937; border: 1px solid #374151; color: #e5e7eb;
+    padding: 10px 16px; border-radius: 8px; font-size: 13px;
+    opacity: 0; transition: opacity .2s; z-index: 100; pointer-events: none;
+  }
+  .toast.on { opacity: 1; }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid #262b31; font-size: 12px; color: #6f767d; line-height: 1.9; }
+  h2.plain {
+    font-size: 15px; letter-spacing: .14em; color: #b9e58f; margin-bottom: 14px;
+    padding-left: 10px; border-left: 3px solid var(--green);
+  }
+  /* ===== 赞助 ===== */
+  .sponsor {
+    text-align: center; padding: 26px 20px; border-radius: 12px;
+    border: 1px solid rgba(255,215,119,.35);
+    background: linear-gradient(180deg, rgba(58,45,18,.55), rgba(24,20,12,.75));
+    box-shadow: inset 0 0 0 1px rgba(255,215,119,.08), 0 10px 26px rgba(0,0,0,.35);
+  }
+  .sponsor p { font-size: 14px; line-height: 2; color: #efe6cf; }
+  .sponsor p b { color: #ffd777; }
+  .sponsor .go { margin-top: 16px; padding: 12px 34px; font-size: 15px; }
+  .sponsor .tip { font-size: 12px; color: #9d9481; margin-top: 12px; }
+
+  /* ===== 联机 · 聊天室 ===== */
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#cfe9b6;
+    background:rgba(30,42,24,.72); border:1px solid rgba(121,196,55,.35); border-radius:999px;
+    padding:5px 12px; margin-left:8px; vertical-align:middle; }
+  .live b { color:#9ee36a; font-size:13px; }
+  .mp { background:linear-gradient(180deg, rgba(26,31,37,.82), rgba(15,19,23,.9));
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:14px; }
+  .mphead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:#9aa0a6; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#6b7280; display:inline-block; }
+  .dot.on { background:#7ecb3f; box-shadow:0 0 10px rgba(126,203,63,.85); }
+  .mpcount { margin-left:auto; }
+  .mpcount b { color:#9ee36a; font-size:15px; }
+  .mprow { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .mpin { flex:1 1 200px; min-width:150px; font:inherit; font-size:13px; color:#e7ebee;
+    background:#101418; border:1px solid #2b323a; border-radius:8px; padding:9px 12px; outline:none; }
+  .mpin:focus { border-color:#4f8f2f; }
+  .mprooms { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }  .roomchip { font:inherit; font-size:12px; cursor:pointer; color:#cfd6dc; background:#161b21;
+    border:1px solid #2b323a; border-radius:999px; padding:5px 11px; }
+  .roomchip.cur { border-color:#4f8f2f; color:#c8f0a8; }
+  .chat { margin-top:12px; height:220px; overflow:auto; background:#0c1014; border:1px solid #232a31;
+    border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.75; }
+  .msg { color:#cbd2d8; margin-bottom:4px; word-break:break-word; }
+  .msg .who { color:#8fd0ff; margin-right:6px; }
+  .msg .tm { color:#5f6870; font-size:11px; margin-left:6px; }
+  .msg.sys { color:#79828a; font-style:italic; }
+  .msg.me .who { color:#9ee36a; }
+  .invite { margin:8px 0; padding:10px 12px; border-radius:10px;
+    border:1px solid rgba(121,196,55,.42); background:rgba(30,42,24,.6); }
+  .invite .t1 { font-size:13px; color:#dff3cb; }
+  .invite .t2 { font-size:12px; color:#8b939b; margin:4px 0 8px; word-break:break-all; }
+  .invite button { font:inherit; font-size:12px; cursor:pointer; margin-right:6px; }
+  .mptip { font-size:12px; color:#9aa0a6; margin-top:6px; line-height:1.8; }
+  .mptip b { display:inline; color:#9ee36a; font-weight:600; }
+  .mpguide { margin-top:10px; font-size:12.5px; color:#b9c2ca; }
+  .mpguide summary { cursor:pointer; color:#8fd3ff; font-size:12.5px; outline:none; }
+  .mpguide ol { margin:8px 0 10px 20px; padding:0; line-height:2; }
+  .mpguide b { color:#e7ebee; }
+  .relays { display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 10px; }
+  .relays button { font:inherit; font-size:12px; cursor:pointer; color:#cfe4ff; background:#131a22;
+    border:1px solid #2b3a4a; border-radius:999px; padding:6px 12px; }
+  .relays button:hover { border-color:#4f8f2f; color:#e7ffd9; }
+  .guide-link { color:#8fd3ff; font-size:12.5px; text-decoration:none; }
+  .guide-link:hover { text-decoration:underline; }
+  .srvbox { margin-top:12px; padding-top:10px; border-top:1px dashed #2b323a; }
+  .srvh { font-size:12.5px; color:#9ee36a; }
+  .srvh span { color:#8b939b; font-size:11.5px; }
+  #mppanel { display:none; }
+  #mppanel.on { display:block; }
+  #mpgate.hide { display:none; }
+
+  /* 热门服务器排行榜 */
+  .lb { display:grid; gap:10px; margin-top:12px; }
+  .lbrow { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px;
+    background:linear-gradient(180deg,#121820,#0c1116); border:1px solid #232b34; }
+  .lbrow.s1 { border-color:rgba(255,209,102,.5); background:linear-gradient(180deg,#1b1710,#0c1116); }
+  .lbrow.s2 { border-color:rgba(200,215,230,.34); }
+  .lbrow.s3 { border-color:rgba(205,140,80,.34); }
+  .rk { flex:0 0 42px; text-align:center; font-size:19px; font-weight:800; color:#6f7a85; font-variant-numeric:tabular-nums; }
+  .lbrow.s1 .rk { color:#ffd166; }
+  .lbrow.s2 .rk { color:#dbe6ef; }
+  .lbrow.s3 .rk { color:#e0a86a; }
+  .lbm { flex:1; min-width:0; }
+  .lbn { font-size:14.5px; font-weight:700; color:#eaf1f7; }
+  .lbn em { font-style:normal; font-size:11.5px; color:#8b939b; margin-left:8px; font-weight:400; }
+  .lbt { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .lbt span { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid #2b3a4a; color:#a9b6c2; background:#0f151b; }
+  .lbt .ok { color:#9ee36a; border-color:rgba(121,196,55,.45); background:rgba(30,42,24,.6); }
+  .lbt .warn { color:#ffd166; border-color:rgba(255,209,102,.4); background:rgba(42,36,18,.6); }
+  .lbt .no { color:#ffa3a3; border-color:rgba(255,120,120,.34); background:rgba(42,20,20,.5); }
+  .lba { display:flex; gap:8px; flex:0 0 auto; }
+  .lba .go { padding:9px 18px; font-size:13px; }
+  .lbnote { font-size:11.5px; color:#79848e; margin-top:8px; }
+  .lbtoggle { padding:5px 12px; font-size:12px; margin-left:10px; vertical-align:middle; }
+  #lbbody.hide, #pvpbody.hide, #bwbody.hide { display:none; }
+  @media (max-width:660px){ .lbrow{flex-wrap:wrap} .lba{width:100%;justify-content:flex-end} }
+  #servers, #online, #pvpservers, #bedwarsservers { scroll-margin-top:86px; }
+
+  /* 名字账户 · 我的主页 */
+  .acctabs { display:flex; gap:8px; margin:10px 0 14px; }
+  .atab { flex:1; font:inherit; font-size:13px; padding:8px 0; border-radius:8px; cursor:pointer;
+    background:#101418; border:1px solid #2b323a; color:#a9b0b7; }
+  .atab.on { background:linear-gradient(90deg,#6a5cff,#5aa6ff); border-color:transparent; color:#fff; font-weight:700; }
+  #mePage { position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center;
+    padding:20px; background:rgba(6,8,12,.92); overflow:auto; }
+  #mePage.on { display:flex; }
+  .mecard { width:min(680px,100%); background:linear-gradient(180deg,#141a24,#0b0f14);
+    border:1px solid #2b3550; border-radius:16px; padding:26px 22px; text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .meava { width:86px; height:86px; margin:0 auto 12px; border-radius:20px; display:flex;
+    align-items:center; justify-content:center; font-size:36px; font-weight:800; color:#fff;
+    background:linear-gradient(135deg,#7b5cff,#4fc3ff); box-shadow:0 0 22px rgba(120,150,255,.45); }
+  .mename { font-size:22px; font-weight:800; color:#fff; letter-spacing:.04em; }
+  .mesub { font-size:12px; color:#8b97a8; margin-top:6px; }
+  .mestats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:20px 0 6px; }
+  .mestat { background:#10161f; border:1px solid #253044; border-radius:10px; padding:12px 10px; text-align:left; }
+  .mestat b { display:block; font-size:15px; color:#cfe4ff; word-break:break-all; }
+  .mestat span { font-size:11.5px; color:#7f8b9c; }
+  .mebtns { display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+  .memode { margin-top:12px; font-size:11.5px; color:#6f7d90; }
+
+  /* 版本工具条 */
+  .vbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:20px 0 8px;
+    position:sticky; top:8px; z-index:12; padding:8px; border-radius:10px;
+    background:rgba(10,14,18,.74); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.08); }
+  #vq { flex:1 1 200px; min-width:150px; font:inherit; font-size:13px; color:#e7ebee;
+    background:#101418; border:1px solid #2b323a; border-radius:8px; padding:9px 12px; outline:none; }
+  #vq:focus { border-color:#4f8f2f; }
+  .vbar .go { padding:8px 14px; font-size:12.5px; }
+  .vbar .go.on { background:linear-gradient(180deg,#ffd166,#e0a92a); border-color:#7a5a12; color:#231a04; }
+  .vrec { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:2px 0 4px; font-size:12px; color:#8b939b; }
+  .rec { font:inherit; font-size:12px; cursor:pointer; color:#cfe9b6; background:rgba(30,42,24,.7);
+    border:1px solid rgba(121,196,55,.35); border-radius:999px; padding:5px 12px; }
+  .rec:hover { border-color:rgba(121,196,55,.7); }
+  .row { position:relative; }
+  .star { position:absolute; top:6px; right:6px; z-index:3; cursor:pointer; font:inherit; font-size:15px; line-height:1;
+    color:#6f7881; background:rgba(10,14,18,.6); border:1px solid rgba(255,255,255,.1);
+    border-radius:6px; padding:3px 7px; }
+  .star:hover { color:#ffd166; border-color:rgba(255,209,102,.5); }
+  .row.fav .star { color:#ffd166; border-color:rgba(255,209,102,.55); }
+  .row.fav .name::after { content:" ★"; color:#ffd166; }
+  #load { position:fixed; inset:0; z-index:70; display:none; flex-direction:column; gap:14px;
+    align-items:center; justify-content:center; background:rgba(4,7,10,.88);
+    backdrop-filter:blur(3px); color:#dff3cb; font-size:14px; letter-spacing:.04em; }
+  #load.on { display:flex; }
+  #load .lbar { width:220px; height:6px; border-radius:3px; background:#1e252c; overflow:hidden; }
+  #load .lbar i { display:block; height:100%; width:40%; background:linear-gradient(90deg,#79c437,#5aa62a); animation:ld 1s linear infinite; }
+  @keyframes ld { 0% { margin-left:-40% } 100% { margin-left:100% } }
+
+  /* 右上角 · 招人 + 团队群 */
+  #teamCorner { position:fixed; top:12px; right:12px; z-index:30; width:118px;
+    display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+  #teamAva { width:74px; height:74px; cursor:pointer; object-fit:contain; border-radius:12px;
+    background:rgba(8,12,16,.55); border:2px solid rgba(121,196,55,.55); padding:4px;
+    box-shadow:0 6px 18px rgba(0,0,0,.5); transition:transform .12s ease, box-shadow .12s ease; }
+  #teamAva:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 10px 24px rgba(0,0,0,.6), 0 0 18px rgba(121,196,55,.45); }
+  #teamCorner .cap { font-size:11px; line-height:1.45; color:#d9f2c1; text-shadow:0 2px 4px #000;
+    background:rgba(10,14,18,.66); border:1px solid rgba(121,196,55,.32); border-radius:8px; padding:5px 6px; }
+  #teamCorner .cap b { color:#ffd166; }
+  #teamBtn { display:none; font-size:12px; padding:6px 12px; }
+  #teamBtn.on { display:inline-block; }
+  #msBtn { max-width:112px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tfield { display:block; margin:10px 0; font-size:12.5px; color:#a9b0b7; }
+  .tfield input { display:block; width:100%; margin-top:5px; font:inherit; font-size:13px; color:#e7ebee;
+    background:#101418; border:1px solid #2b323a; border-radius:8px; padding:9px 11px; outline:none; }
+  .tfield input:focus { border-color:#4f8f2f; }
+  #teamChat { position:fixed; right:12px; top:242px; z-index:31; width:324px; max-width:calc(100vw - 24px);
+    display:none; flex-direction:column; max-height:64vh;
+    background:linear-gradient(180deg, rgba(24,29,35,.97), rgba(13,17,21,.98));
+    border:1px solid rgba(121,196,55,.35); border-radius:12px; box-shadow:0 16px 44px rgba(0,0,0,.62); overflow:hidden; }
+  #teamChat.on { display:flex; }
+  #teamChat .th { display:flex; align-items:center; gap:8px; padding:9px 11px; font-size:12.5px; color:#cfe9b6;
+    border-bottom:1px solid rgba(255,255,255,.08); background:rgba(30,42,24,.5); }
+  #teamChat .th b { color:#9ee36a; }
+  #teamChat .th .x { margin-left:auto; cursor:pointer; font-size:16px; line-height:1; color:#8b939b; background:none; border:0; }
+  #tclog { flex:1 1 auto; min-height:150px; max-height:40vh; overflow:auto; padding:10px 11px; font-size:12.5px; line-height:1.7; }
+  #tclog .m { margin-bottom:6px; color:#cbd2d8; word-break:break-word; }
+  #tclog .m .w { color:#8fd0ff; margin-right:5px; }
+  #tclog .m.me .w { color:#9ee36a; }
+  #tclog .sys { color:#79828a; font-style:italic; margin-bottom:6px; }
+  #teamChat .cr { display:flex; gap:7px; padding:9px 11px; border-top:1px solid rgba(255,255,255,.08); }
+  #teamChat .cr input { flex:1; min-width:0; font:inherit; font-size:12.5px; color:#e7ebee;
+    background:#101418; border:1px solid #2b323a; border-radius:7px; padding:7px 10px; outline:none; }
+  #teamChat .cr button { font-size:12px; padding:6px 12px; }
+  @media (max-width:620px) {
+    #teamCorner { width:96px; }
+    #teamAva { width:56px; height:56px; }
+    #teamCorner .cap { font-size:10px; padding:4px 5px; }
+    #teamChat { top:196px; }
+  }
+
+  @media (max-width: 620px) {
+    body { padding: 30px 14px 44px; }
+    h1 { font-size: 27px; }
+    .row { grid-template-columns: 1fr; gap: 12px; }
+    .thumb { width: 100%; height: auto; }
+    .go { display: block; text-align: center; }
+  }
+  /* ===== 动态壁纸与美化 ===== */
+  html { background: #080c11; }
+  body { background: transparent; }
+  #bgvid, #bg { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+  #bgvid { display: block; background: #080c11; }
+  #bg { display: none; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(120% 75% at 50% 0%, rgba(6,10,14,.10) 0%, rgba(6,10,14,.55) 55%, rgba(6,10,14,.80) 100%),
+      linear-gradient(180deg, rgba(6,10,14,.30) 0%, rgba(6,10,14,.72) 100%);
+  }
+  .wrap { position: relative; z-index: 2; }
+  .row {
+    background: linear-gradient(180deg, rgba(26,31,37,.78), rgba(17,21,25,.86));
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.07); border-radius: 10px;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .row:hover {
+    transform: translateY(-2px); border-color: rgba(121,196,55,.45);
+    box-shadow: 0 12px 28px rgba(0,0,0,.45), inset 0 0 0 1px rgba(121,196,55,.12);
+  }
+  .row.hot { border-color: rgba(121,196,55,.38); box-shadow: inset 0 0 0 1px rgba(121,196,55,.14); }
+  .go { transition: transform .1s ease, filter .12s ease, box-shadow .12s ease; }
+  .go:hover { filter: brightness(1.1) saturate(1.05); transform: translateY(-1px); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 6px 0 #24450f, 0 10px 22px rgba(0,0,0,.4); }
+  .go:active { transform: translateY(1px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 2px 0 #24450f; }
+  .maker { text-shadow: 4px 4px 0 #05080a, 8px 8px 0 rgba(0,0,0,.45), 0 0 34px rgba(77,166,255,.30); }
+  h1 { text-shadow: 4px 4px 0 #05080a, 0 0 30px rgba(121,196,55,.22); }
+  .badge { backdrop-filter: blur(6px); border-radius: 4px; }
+  h2, h2.plain { text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+  .fact { transition: background .12s ease, color .12s ease, transform .12s ease; }
+  .fact:hover { background: rgba(121,196,55,.14); color: #e2f6d2; transform: translateY(-1px); }
+  .modal { box-shadow: 0 24px 60px rgba(0,0,0,.6); backdrop-filter: blur(10px); }
+  .vrow { transition: border-color .12s ease, background .12s ease; }
+  .vrow:hover { border-color: rgba(121,196,55,.35); background: #1e242b; }
+  @media (prefers-reduced-motion: reduce) { .row, .go, .fact { transition: none; } }
+
+  /* ===== HKC 专属启动器 ===== */
+  #hkcSplash {
+    position: fixed; inset: 0; z-index: 99998; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #1b2450 0%, #0b1024 56%, #05070f 100%);
+  }
+  #hkcSplash.on { display: flex; animation: hkcFade .25s ease-out both; }
+  @keyframes hkcFade { from { opacity: 0 } to { opacity: 1 } }
+  #hkcSplash .sp-logo {
+    width: 188px; height: 188px; display: block; image-rendering: pixelated;
+    border-radius: 20px; border: 2px solid rgba(121,196,55,.45);
+    box-shadow: 0 0 0 6px rgba(10,14,30,.55), 0 20px 54px rgba(0,0,0,.65);
+    animation: hkcFloat 1.8s ease-in-out infinite;
+  }
+  @keyframes hkcFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+  #hkcSplash .sp-t {
+    margin-top: 28px; font-size: 26px; font-weight: 700; letter-spacing: .14em; color: #eaf6ff;
+    text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 26px rgba(120,160,255,.5); text-align: center;
+  }
+  #hkcSplash .sp-v { margin-top: 12px; font-size: 14px; letter-spacing: .1em; color: #8fb6ff; }
+  #hkcSplash .sp-bar {
+    margin-top: 26px; width: 300px; height: 10px; background: #0a0f1e;
+    border: 2px solid #2c3c68; border-radius: 3px; overflow: hidden;
+  }
+  #hkcSplash .sp-bar i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, #6a5cff, #5aa6ff);
+    box-shadow: 0 0 12px rgba(120,150,255,.7); transition: width .12s linear;
+  }
+  #hkcSplash .sp-h { margin-top: 14px; font-size: 12px; letter-spacing: .06em; color: #8693a8; }
+  #hkcSplash .sp-foot {
+    position: absolute; bottom: 24px; font-size: 12px; letter-spacing: .16em; color: #5f6a7d;
+  }
+  /* ============================================================
+     UI 2.0 · 整体视觉升级（只改外观，不动任何功能与结构）
+     ============================================================ */
+  :root{
+    --ui-lime:#8ee63f; --ui-lime-hi:#b6ff6a; --ui-lime-dk:#3f8a1a;
+    --ui-cyan:#4fd6ff; --ui-violet:#8b5cff; --ui-pink:#c86bff;
+    --ui-text:#eef3f7; --ui-dim:#93a1ad; --ui-r:14px;
+  }
+  ::selection{ background:rgba(142,230,63,.3); color:#fff; }
+  html{ scrollbar-color:#33414e transparent; scrollbar-width:thin; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{
+    background:linear-gradient(180deg,#3b4a59,#22303c);
+    border-radius:99px; border:2px solid transparent; background-clip:padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover{ background:linear-gradient(180deg,#4d6273,#2b3b49); background-clip:padding-box; }
+
+  /* 背景：视频之上加一层像素网格 + 双色光晕，方块味道更足 */
+  body::before{
+    background:
+      linear-gradient(rgba(255,255,255,.021) 1px, transparent 1px) 0 0/48px 48px,
+      linear-gradient(90deg, rgba(255,255,255,.021) 1px, transparent 1px) 0 0/48px 48px,
+      radial-gradient(90% 60% at 50% 0%, rgba(142,230,63,.07) 0%, transparent 62%),
+      radial-gradient(70% 50% at 88% 92%, rgba(79,214,255,.06) 0%, transparent 60%),
+      linear-gradient(180deg, rgba(6,10,14,.30) 0%, rgba(6,10,14,.78) 100%);
+  }
+
+  /* 顶部霓虹分隔线 */
+  .wrap::before{
+    content:""; display:block; height:2px; margin:0 0 30px; border-radius:2px;
+    background:linear-gradient(90deg, transparent, rgba(142,230,63,.55), rgba(79,214,255,.55), transparent);
+    box-shadow:0 0 18px rgba(142,230,63,.35);
+  }
+
+  /* ===== 署名 ===== */
+  .maker{
+    font-size:clamp(30px,6.2vw,56px); letter-spacing:.01em; margin-bottom:14px;
+    text-shadow:0 4px 0 rgba(3,6,9,.85), 0 0 30px rgba(120,170,255,.18);
+  }
+  .maker .u{
+    background:linear-gradient(96deg,#4fd6ff 0%,#8b5cff 52%,#c86bff 100%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent; text-shadow:none;
+    filter:drop-shadow(0 4px 0 rgba(4,8,12,.9)) drop-shadow(0 0 24px rgba(120,150,255,.5));
+  }
+  .report{
+    border:1px solid rgba(255,215,119,.26); border-radius:12px;
+    background:linear-gradient(180deg, rgba(42,34,14,.42), rgba(12,10,6,.3));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+    color:#d7dde2;
+  }
+
+  /* ===== 主标题区 ===== */
+  .head{ margin-bottom:30px; }
+  .badge{
+    border:1px solid rgba(142,230,63,.42); border-radius:999px; padding:7px 16px;
+    background:linear-gradient(180deg, rgba(142,230,63,.17), rgba(142,230,63,.05));
+    color:#c9f59c; letter-spacing:.14em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 22px rgba(0,0,0,.35);
+  }
+  h1{
+    font-size:clamp(29px,5.4vw,52px); letter-spacing:.05em;
+    background:linear-gradient(180deg,#ffffff 0%,#dff0c8 62%,#a9e878 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    color:transparent; text-shadow:none;
+    filter:drop-shadow(0 4px 0 rgba(3,6,9,.9)) drop-shadow(0 0 32px rgba(142,230,63,.32));
+  }
+  h1 .pix{ -webkit-text-fill-color:#a9ee5c; color:#a9ee5c; }
+  .sub{ color:#a7b3bd; font-size:14px; line-height:1.9; margin-top:14px; }
+
+  /* 首屏按钮组 */
+  .head > div[style]{
+    margin-top:24px!important; display:flex; flex-wrap:wrap; gap:10px;
+    justify-content:center; align-items:center;
+  }
+  .head .go{
+    padding:13px 24px!important; font-size:14.5px!important; margin-left:0!important;
+    border-radius:12px!important;
+  }
+
+  /* ===== 按钮 ===== */
+  .go{
+    border-radius:12px; font-weight:800; letter-spacing:.03em; color:#0b1403;
+    background:linear-gradient(180deg,#a8f455 0%,#6cc02f 58%,#529c22 100%);
+    border:1px solid rgba(24,48,10,.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.5),
+      inset 0 -2px 0 rgba(0,0,0,.16),
+      0 6px 0 #2f5e13,
+      0 12px 26px rgba(90,166,42,.3);
+    transition:transform .1s ease, filter .14s ease, box-shadow .14s ease, border-color .14s ease;
+  }
+  .go:hover{
+    filter:brightness(1.07) saturate(1.05); transform:translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -2px 0 rgba(0,0,0,.14),
+      0 7px 0 #2f5e13,
+      0 16px 30px rgba(90,166,42,.34),
+      0 0 22px rgba(142,230,63,.26);
+  }
+  .go:active{
+    transform:translateY(3px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 2px 0 #2f5e13;
+  }
+  .go.ghost{
+    color:#e2ebf2;
+    background:linear-gradient(180deg, rgba(58,70,84,.96), rgba(28,36,45,.96));
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.16),
+      0 6px 0 rgba(8,11,15,.92),
+      0 12px 24px rgba(0,0,0,.34);
+  }
+  .go.ghost:hover{
+    color:#fff; border-color:rgba(142,230,63,.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.2),
+      0 7px 0 rgba(8,11,15,.92),
+      0 16px 28px rgba(0,0,0,.4),
+      0 0 22px rgba(142,230,63,.2);
+  }
+  .go.ghost:active{ box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 2px 0 rgba(8,11,15,.92); }
+
+  /* ===== 分区标题 ===== */
+  h2, h2.plain{
+    display:flex; align-items:center; gap:10px;
+    font-size:16.5px; letter-spacing:.08em; color:#e9f7dc;
+    padding-left:0; border-left:0; margin-bottom:14px;
+    text-shadow:0 2px 0 rgba(0,0,0,.55);
+  }
+  h2::before, h2.plain::before{
+    content:""; flex:0 0 auto; width:9px; height:19px; border-radius:2px;
+    background:linear-gradient(180deg,#b6ff6a,#3f8a1a);
+    box-shadow:0 0 14px rgba(142,230,63,.65);
+  }
+  h2 .lbtoggle{ margin-left:auto!important; }
+  .group-head{ border-left:0; padding-left:0; gap:12px; }
+  .group-head h2{ margin-bottom:0; }
+
+  /* ===== 版本卡 ===== */
+  .row{
+    border-radius:var(--ui-r);
+    background:linear-gradient(180deg, rgba(24,30,38,.93), rgba(11,15,20,.97));
+    border:1px solid rgba(255,255,255,.075);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.055), 0 10px 28px rgba(0,0,0,.34);
+    overflow:hidden;
+  }
+  .row::after{
+    content:""; position:absolute; left:12px; right:12px; top:0; height:1px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(142,230,63,.6), transparent);
+    opacity:.35; transition:opacity .2s ease;
+  }
+  .row:hover{
+    transform:translateY(-3px); border-color:rgba(142,230,63,.42);
+    box-shadow:0 18px 36px rgba(0,0,0,.46), inset 0 0 0 1px rgba(142,230,63,.14), 0 0 26px rgba(142,230,63,.1);
+  }
+  .row:hover::after{ opacity:1; }
+  .row.hot{ border-color:rgba(142,230,63,.36); }
+  .name{ font-size:17px; letter-spacing:.01em; }
+  .thumb{
+    border-radius:10px; border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 8px 20px rgba(0,0,0,.5);
+  }
+  .t{ border-radius:999px; background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.1); }
+  .t.g{ color:#caf79c; border-color:rgba(142,230,63,.4); background:rgba(142,230,63,.13); }
+  .t.y{ color:#ffdc8f; border-color:rgba(255,209,102,.4); background:rgba(255,200,80,.11); }
+  .meta b{ color:#cdd6de; }
+
+  /* ===== 榜单 ===== */
+  .lb{ gap:11px; }
+  .lbrow{
+    border-radius:var(--ui-r);
+    background:linear-gradient(180deg, rgba(20,26,34,.94), rgba(9,13,18,.98));
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.3);
+    transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .lbrow:hover{
+    transform:translateY(-2px); border-color:rgba(142,230,63,.4);
+    box-shadow:0 16px 32px rgba(0,0,0,.46), inset 0 0 0 1px rgba(142,230,63,.14);
+  }
+  .lbrow.s1{ border-color:rgba(255,209,102,.42); background:linear-gradient(180deg, rgba(34,27,13,.86), rgba(9,13,18,.93)); }
+  .lbrow.s2{ border-color:rgba(190,215,235,.3); }
+  .lbrow.s3{ border-color:rgba(210,140,80,.32); }
+  .rk{
+    flex:0 0 44px; height:44px; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; font-size:17px; font-weight:900; color:#93a1ad;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .lbrow.s1 .rk{
+    color:#2a1d02; border-color:rgba(255,225,140,.75);
+    background:linear-gradient(160deg,#ffe790,#e0a92a);
+    box-shadow:0 6px 18px rgba(255,200,80,.32), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .lbrow.s2 .rk{
+    color:#101820; border-color:rgba(255,255,255,.6);
+    background:linear-gradient(160deg,#f4f9ff,#a9bccd);
+    box-shadow:0 6px 18px rgba(190,215,235,.22), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .lbrow.s3 .rk{
+    color:#2a1607; border-color:rgba(255,200,160,.6);
+    background:linear-gradient(160deg,#f0c39a,#b8794a);
+    box-shadow:0 6px 18px rgba(200,140,90,.25), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .lbn{ font-size:15px; }
+  .lbn em{ color:#93a1ad; }
+  .lbt span{ border-radius:999px; background:rgba(255,255,255,.04); }
+  .lbt .ok{ color:#caf79c; border-color:rgba(142,230,63,.42); background:rgba(142,230,63,.13); }
+  .lbnote{
+    font-size:11.5px; color:#9aa7b3; margin-top:10px; padding:10px 13px;
+    border-radius:10px; background:rgba(8,12,16,.8); border:1px solid rgba(255,255,255,.07);
+  }
+
+  /* ===== 版本工具条 ===== */
+  .vbar{
+    border-radius:var(--ui-r); border:1px solid rgba(255,255,255,.1);
+    background:rgba(10,14,19,.82);
+    box-shadow:0 16px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  #vq{
+    border-radius:10px; border:1px solid rgba(255,255,255,.1);
+    background:rgba(7,10,14,.92); transition:border-color .14s, box-shadow .14s;
+  }
+  #vq:focus{ border-color:rgba(142,230,63,.6); box-shadow:0 0 0 3px rgba(142,230,63,.14); }
+  #vq::placeholder{ color:#6d7a86; }
+  .vbar .go.on{
+    background:linear-gradient(180deg,#ffe08a,#e0a92a); color:#231a04;
+    border-color:rgba(122,90,18,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 6px 0 #6d4f10, 0 12px 22px rgba(224,169,42,.28);
+  }
+  .rec{ border-radius:999px; background:rgba(142,230,63,.1); border-color:rgba(142,230,63,.34); }
+
+  /* ===== 弹窗 / 提示 ===== */
+  .modal{
+    border-radius:18px; border:1px solid rgba(255,255,255,.11);
+    background:linear-gradient(180deg, rgba(21,27,34,.98), rgba(10,14,18,.995));
+    box-shadow:0 30px 80px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .mtitle{ font-size:17px; letter-spacing:.02em; }
+  .vrow{ border-radius:10px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); }
+  .vrow:hover{ border-color:rgba(142,230,63,.34); background:rgba(255,255,255,.055); }
+  .tfield input, .mpin, #teamChat .cr input{
+    border-radius:10px; border:1px solid rgba(255,255,255,.1); background:rgba(7,10,14,.92);
+    transition:border-color .14s, box-shadow .14s;
+  }
+  .tfield input:focus, .mpin:focus, #teamChat .cr input:focus{
+    border-color:rgba(142,230,63,.6); box-shadow:0 0 0 3px rgba(142,230,63,.13);
+  }
+  .atab{ border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); }
+  .atab.on{
+    background:linear-gradient(96deg,#7b5cff,#4fd6ff); border-color:transparent;
+    box-shadow:0 8px 22px rgba(110,120,255,.34), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .toast{
+    border-radius:12px; background:rgba(16,22,29,.97); border:1px solid rgba(142,230,63,.34);
+    box-shadow:0 18px 44px rgba(0,0,0,.6); color:#e8f2e2; font-size:13px; padding:11px 18px;
+  }
+  .mecard{
+    border-radius:20px; border:1px solid rgba(120,140,255,.28);
+    box-shadow:0 40px 90px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .meava{ border-radius:22px; }
+  .mestat{ border-radius:12px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); }
+
+  /* ===== 联机 / 聊天 ===== */
+  .live{
+    border-radius:999px; border:1px solid rgba(142,230,63,.42);
+    background:rgba(142,230,63,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 0 18px rgba(142,230,63,.14);
+    padding:7px 14px;
+  }
+  .live b{ color:#a9f56a; text-shadow:0 0 14px rgba(142,230,63,.75); }
+  .mp{
+    border-radius:var(--ui-r); border:1px solid rgba(255,255,255,.1);
+    background:linear-gradient(180deg, rgba(22,28,35,.88), rgba(11,15,20,.94));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 12px 30px rgba(0,0,0,.34);
+  }
+  .chat{ border-radius:12px; border:1px solid rgba(255,255,255,.08); background:rgba(6,9,12,.92); }
+  #teamChat{
+    border-radius:16px; border:1px solid rgba(142,230,63,.3);
+    box-shadow:0 24px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  #teamAva{ border-radius:14px; border-color:rgba(142,230,63,.5); }
+
+  /* ===== 资源包标签 ===== */
+  .facts{ display:flex; flex-wrap:wrap; gap:7px; }
+  .fact{
+    display:inline-block; font-size:11.5px; line-height:1.4; white-space:nowrap;
+    padding:5px 11px; border-radius:999px; color:#c9d5df;
+    background:rgba(11,16,21,.8); border:1px solid rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+
+  /* ===== 步骤 / 按键 / 说明 ===== */
+  .steps li{
+    border-radius:12px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07);
+  }
+  .steps li::before{ border-radius:6px; box-shadow:0 0 14px rgba(142,230,63,.4); }
+  .key{ border-radius:10px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); }
+  kbd{ border-radius:6px; background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.14); }
+  .note{ border-radius:0 10px 10px 0; background:rgba(255,255,255,.03); border-left-color:rgba(142,230,63,.5); }
+
+  /* ===== 赞助 ===== */
+  .sponsor{
+    border-radius:20px; border:1px solid rgba(255,215,119,.42);
+    background:
+      radial-gradient(90% 120% at 50% 0%, rgba(255,205,90,.16), transparent 62%),
+      linear-gradient(180deg, rgba(58,46,18,.9), rgba(18,14,8,.96));
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .sponsor p{ color:#f6ecd6; text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  .sponsor p b{ color:#ffde92; text-shadow:0 0 16px rgba(255,200,80,.45); }
+  .sponsor .tip{ color:#c0b391; }
+  .sponsor .go{ border-radius:12px; padding:13px 36px; }
+
+  /* ===== 页脚 ===== */
+  footer{
+    border-top:1px solid rgba(255,255,255,.08); color:#8c99a5;
+    font-size:12px; line-height:2; margin-top:44px;
+    padding:14px 16px; border-radius:12px;
+    background:rgba(8,12,16,.72); text-align:center;
+  }
+  .modcount{ color:#95a2ae; text-shadow:0 1px 4px rgba(0,0,0,.9); }
+  .sub{ text-shadow:0 2px 8px rgba(0,0,0,.9), 0 1px 2px rgba(0,0,0,.9); }
+  .tip, .lbnote, .mptip, .meta{ text-shadow:0 1px 4px rgba(0,0,0,.8); }
+
+  /* ===== 入场动效 ===== */
+  @keyframes uiUp{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+  .wrap::before, .maker, .report, .head{ animation:uiUp .55s cubic-bezier(.22,.9,.28,1) both; }
+  .maker{ animation-delay:.03s; }
+  .report{ animation-delay:.09s; }
+  .head{ animation-delay:.15s; }
+  @media (prefers-reduced-motion: reduce){
+    .wrap::before, .maker, .report, .head{ animation:none; }
+  }
+
+  /* ===== 窄屏适配 ===== */
+  @media (max-width: 620px){
+    .head .go{ padding:12px 18px!important; font-size:14px!important; }
+    .rk{ flex:0 0 38px; height:38px; font-size:15px; }
+    .wrap::before{ margin-bottom:22px; }
+    /* 右上角团队角标移到底部工具条，别压住标题 */
+    #teamCorner{
+      top:auto; bottom:10px; right:10px; width:auto;
+      flex-direction:row; align-items:center; gap:6px; padding:6px 8px;
+      border-radius:14px; background:rgba(8,12,16,.86);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+      box-shadow:0 12px 30px rgba(0,0,0,.55);
+    }
+    #teamAva{ width:38px; height:38px; border-radius:10px; padding:2px; border-width:1px; }
+    #teamCorner .cap{ display:none; }
+    #teamCorner .go{ font-size:11px!important; padding:6px 10px!important; border-radius:9px!important; }
+    #teamChat{ top:auto; bottom:70px; right:10px; max-height:58vh; }
+    body{ padding-bottom:96px; }
+  }
+  /* ============================================================
+     UI 2.1 · 质感与层次再加一层
+     ============================================================ */
+
+  /* 细噪点，画面不再像一块塑料 */
+  body::after{
+    content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
+    opacity:.055; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+  }
+
+  /* 顶部那条线：两端渐隐，别贴着屏幕边 */
+  .wrap::before{
+    height:1px; margin:2px 0 28px;
+    background:linear-gradient(90deg, transparent, rgba(142,230,63,.5), rgba(79,214,255,.5), transparent);
+    box-shadow:0 0 16px rgba(142,230,63,.25);
+  }
+
+  /* 标题区：给文字垫一层暗光，背景再亮也压得住 */
+  .head{ position:relative; }
+  .head::before{
+    content:""; position:absolute; inset:-28px -44px -18px; z-index:-1; border-radius:26px;
+    background:radial-gradient(72% 88% at 50% 42%, rgba(4,8,12,.6) 0%, rgba(4,8,12,.28) 55%, transparent 78%);
+  }
+
+  /* 主标题下的一道短光条 */
+  h1{ position:relative; padding-bottom:16px; }
+  h1::after{
+    content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    width:min(260px,56%); height:3px; border-radius:3px;
+    background:linear-gradient(90deg, transparent, rgba(142,230,63,.85), rgba(79,214,255,.85), transparent);
+    box-shadow:0 0 20px rgba(142,230,63,.45);
+  }
+
+  /* 按钮扫光 */
+  .go{ position:relative; overflow:hidden; }
+  .go:not(.ghost)::after{
+    content:""; position:absolute; top:-20%; left:-70%; width:45%; height:140%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent);
+    transform:skewX(-18deg);
+  }
+  .go:not(.ghost):hover::after{ animation:hkcShine .7s ease-out; }
+  @keyframes hkcShine{ from{ left:-70% } to{ left:130% } }
+
+  /* 卡片左边缘一条彩色标线，分区分色 */
+  .row{ position:relative; }
+  .row::before{
+    content:""; position:absolute; left:0; top:16px; bottom:16px; width:3px; border-radius:0 4px 4px 0;
+    background:linear-gradient(180deg, rgba(142,230,63,.85), rgba(142,230,63,.06));
+    opacity:.5; transition:opacity .18s ease;
+  }
+  .row:hover::before{ opacity:1; }
+  .lbrow{ position:relative; }
+  .lbrow::before{
+    content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:0 4px 4px 0;
+    background:linear-gradient(180deg, rgba(255,209,102,.9), rgba(142,230,63,.08));
+    opacity:.45; transition:opacity .18s ease;
+  }
+  #pvpservers .lbrow::before{ background:linear-gradient(180deg,#a06bff,#4fd6ff); }
+  #bedwarsservers .lbrow::before{ background:linear-gradient(180deg,#ff6b6b,#ffd166); }
+  .lbrow:hover::before{ opacity:1; }
+
+  /* 缩略图悬停轻微放大 */
+  .thumb{ transition:transform .2s ease, box-shadow .2s ease; }
+  .row:hover .thumb{ transform:scale(1.035); }
+
+  /* 榜单第一名的金牌呼吸光 */
+  .lbrow.s1 .rk{ animation:hkcGold 2.6s ease-in-out infinite; }
+  @keyframes hkcGold{
+    0%,100%{ box-shadow:0 6px 18px rgba(255,200,80,.28), inset 0 1px 0 rgba(255,255,255,.6); }
+    50%{ box-shadow:0 8px 28px rgba(255,205,90,.62), inset 0 1px 0 rgba(255,255,255,.85); }
+  }
+
+  /* 分区标题右侧渐隐光带 */
+  h2::after{
+    content:""; order:2; flex:1 1 auto; height:1px; margin:0 2px 0 4px;
+    background:linear-gradient(90deg, rgba(142,230,63,.32), rgba(142,230,63,0));
+  }
+  h2 .lbtoggle{ order:3; }
+
+  /* 版本工具条顶面高光 */
+  .vbar::after{
+    content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  }
+
+  /* 卡片进场（只有被 JS 标记的元素才动，动态插入的新卡片不受影响） */
+  .row.pre, .lbrow.pre{ opacity:0; transform:translateY(12px); }
+  .row.seen, .lbrow.seen{ transition:opacity .5s ease, transform .5s ease; }
+
+  /* 右上角那几个小按钮别把文字顶出框 */
+  #accBtn, #msBtn, #teamCorner .go{
+    max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  @media (max-width:620px){
+    #accBtn, #msBtn, #teamCorner .go{ max-width:102px; font-size:10.5px!important; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation:none!important; transition:none!important; }
+  }
+
+  /* ===== UI 2.2：服务器代表图 + 制作署名 ===== */
+  .lbrow{ gap:13px; }
+  .lbimg{
+    flex:0 0 48px; width:48px; height:48px; border-radius:11px; object-fit:cover; display:block;
+    background:#0c1420; border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 7px 18px rgba(0,0,0,.52), inset 0 0 0 1px rgba(255,255,255,.05);
+    transition:transform .26s cubic-bezier(.2,.9,.3,1), box-shadow .26s ease, border-color .26s ease;
+  }
+  .lbrow:hover .lbimg{
+    transform:scale(1.08) rotate(-1.5deg);
+    border-color:rgba(142,230,63,.5);
+    box-shadow:0 12px 26px rgba(0,0,0,.62), 0 0 0 3px rgba(142,230,63,.14);
+  }
+  #pvpservers .lbrow:hover .lbimg{
+    border-color:rgba(160,107,255,.6);
+    box-shadow:0 12px 26px rgba(0,0,0,.62), 0 0 0 3px rgba(160,107,255,.16);
+  }
+  #bedwarsservers .lbrow:hover .lbimg{
+    border-color:rgba(255,107,107,.62);
+    box-shadow:0 12px 26px rgba(0,0,0,.62), 0 0 0 3px rgba(255,107,107,.17);
+  }
+  .lbrow.s1 .lbimg{
+    border-color:rgba(255,209,102,.55);
+    box-shadow:0 7px 20px rgba(0,0,0,.55), 0 0 0 3px rgba(255,209,102,.12);
+  }
+  #pvpservers .lbrow.s1 .lbimg{
+    border-color:rgba(190,150,255,.6);
+    box-shadow:0 7px 20px rgba(0,0,0,.55), 0 0 0 3px rgba(160,107,255,.14);
+  }
+  #bedwarsservers .lbrow.s1 .lbimg{
+    border-color:rgba(255,168,120,.62);
+    box-shadow:0 7px 20px rgba(0,0,0,.55), 0 0 0 3px rgba(255,140,90,.16);
+  }
+  /* 起床战争榜第一名徽章换成珊瑚红火焰呼吸光 */
+  #bedwarsservers .lbrow.s1 .rk{ animation:hkcBed 2.6s ease-in-out infinite; }
+  @keyframes hkcBed{
+    0%,100%{ box-shadow:0 6px 18px rgba(255,110,90,.3), inset 0 1px 0 rgba(255,255,255,.6); }
+    50%{ box-shadow:0 8px 28px rgba(255,120,95,.66), inset 0 1px 0 rgba(255,255,255,.85); }
+  }
+  @media (max-width:660px){
+    .lbimg{ flex:0 0 42px; width:42px; height:42px; border-radius:9px; }
+    .lbrow{ gap:10px; }
+  }
+
+  .credits{
+    margin:11px auto 0; width:max-content; max-width:calc(100% - 8px);
+    display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center;
+    padding:10px 18px; border-radius:13px;
+    background:linear-gradient(180deg, rgba(16,26,38,.86), rgba(8,12,17,.92));
+    border:1px solid rgba(255,255,255,.11);
+    box-shadow:0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    font-size:12.5px; color:#c6d3df; letter-spacing:.3px; line-height:1.5;
+    text-shadow:0 1px 4px rgba(0,0,0,.8);
+  }
+  .credits i{ font-style:normal; color:#8ee63f; font-weight:700; margin-right:7px; letter-spacing:.5px; }
+  .credits b{ color:#f2f8ff; font-weight:700; }
+  .credits .sep{ color:#55636f; margin:0 6px; }
+
+  @media (min-width:661px){
+    .credits{ flex-direction:row; align-items:center; padding:9px 22px; }
+    .credits > span + span{ position:relative; margin-left:22px; padding-left:22px; }
+    .credits > span + span::before{
+      content:""; position:absolute; left:0; top:50%; width:1px; height:15px; margin-top:-7px;
+      background:linear-gradient(180deg, transparent, rgba(142,230,63,.5), transparent);
+    }
+  }
+  @media (max-width:660px){
+    .lbrow{ gap:9px; padding:12px 11px 12px 9px; }
+    .lbimg{ flex:0 0 40px; width:40px; height:40px; border-radius:9px; }
+    .lbn{ font-size:14px; }
+    .lba{ width:100%; gap:8px; justify-content:stretch; }
+    .lba .go{ flex:1 1 0; padding:10px 0 !important; font-size:13px !important; }
+    .credits{ font-size:12px; padding:9px 14px; }
+  }
+</style>
+</head>
+<body>
+<video id="bgvid" autoplay muted loop playsinline preload="auto" src="bg.mp4"></video>
+<canvas id="bg"></canvas>
+<div class="wrap">
+
+  <div class="maker">HAO<span class="u">_JIAXIANG</span> 制作</div>
+  <div class="credits">
+    <span><i>主制作作者</i><b>郝家祥</b></span>
+    <span><i>副制作作者</i><b>陈德权</b><span class="sep">·</span><b>伍亿深</b><span class="sep">·</span><b>邝照宇</b></span>
+  </div>
+  <div class="report">
+    <b>要举报请拨打：</b>13612507069 或 18256641861 或 15612507069 或 15952669386 或 13256641861
+  </div>
+
+  <div class="head">
+    <div class="badge">29 个版本 · 全部离线 · 免 Java</div>
+    <h1>我的<span class="pix">世界</span> · 网页版</h1>
+    <p class="sub">从 Classic 0.30 到 26.4，29 个版本全在本地，断网也能玩<br>存档保存在浏览器本地，关掉网页也不会丢</p>
+    <div style="margin-top:18px"><button class="go" onclick="openMod('add')" style="padding:12px 26px;font-size:15px">添加模组</button> <button class="go" onclick="location.href='store.html'" style="padding:12px 26px;font-size:15px;margin-left:8px">模组商店</button> <button class="go ghost" onclick="openMod('del')" style="padding:12px 22px;font-size:14px;margin-left:8px">卸下模组</button> <button class="go ghost" onclick="mpOpen()" style="padding:12px 22px;font-size:14px;margin-left:8px">联机 / 聊天室</button> <button class="go ghost" onclick="lbGoto()" style="padding:12px 22px;font-size:14px;margin-left:8px">热门服务器</button> <button class="go ghost" onclick="pvpGoto()" style="padding:12px 22px;font-size:14px;margin-left:8px">PvP 服务器榜单</button> <button class="go ghost" onclick="bwGoto()" style="padding:12px 22px;font-size:14px;margin-left:8px">起床战争榜单</button> <span class="live" id="mplive">在线 <b>0</b> 人</span></div>
+  </div>
+
+  <div class="vbar">
+    <input id="vq" placeholder="搜版本：1.8 / 26.4 / beta …（按 / 直接输入）" autocomplete="off">
+    <button class="go ghost" id="vfav">★ 只看收藏</button>
+    <button class="go ghost" id="vrand">随机玩一个</button>
+    <button class="go ghost" id="vtop">回到顶部</button>
+  </div>
+  <div class="vrec" id="vrec"></div>
+
+  <!-- ===== 热门服务器排行榜 ===== -->
+  <section id="servers" style="margin-top:26px"><h2>热门服务器排行榜 <button class="go ghost lbtoggle" id="lbtoggle" onclick="lbToggle()" aria-expanded="true">收起榜单</button></h2>
+    <div id="lbbody">
+    <div class="lb">
+      <div class="lbrow s1">
+        <div class="rk">1</div>
+        <img class="lbimg" src="srv/final/ggsmp.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">GG SMP<em>play.ggsmp.net</em></div>
+          <div class="lbt"><span class="ok">已实测：点进去直接进服</span><span>1.8.8</span><span>进去先 /register 密码 密码</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://play.ggsmp.net/','GG SMP')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://play.ggsmp.net/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow s2">
+        <div class="rk">2</div>
+        <img class="lbimg" src="srv/final/carrot.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">CarrotCraft<em>eagler.carrot-craft.org</em></div>
+          <div class="lbt"><span class="ok">已实测：点进去直接进服</span><span>1.8.8</span><span>注册限时 2 分钟</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://eagler.carrot-craft.org','CarrotCraft')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://eagler.carrot-craft.org')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow s3">
+        <div class="rk">3</div>
+        <img class="lbimg" src="srv/final/archlol.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">ArchMC<em>mc.arch.lol</em></div>
+          <div class="lbt"><span class="warn">1.8.8 报 Handshake timed out</span><span>走 1.12.2 入口</span><span>最大的老牌服</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.12.2','wss://mc.arch.lol/','ArchMC')">1.12.2 进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://mc.arch.lol/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">4</div>
+        <img class="lbimg" src="srv/final/messcraft.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">MessCraft<em>messcraft.ovh</em></div>
+          <div class="lbt"><span class="ok">已实测：点进去直接进服</span><span>1.8.8</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://messcraft.ovh/','MessCraft')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://messcraft.ovh/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">5</div>
+        <img class="lbimg" src="srv/final/radiant.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Radiant Network<em>radiant.eagler.host</em></div>
+          <div class="lbt"><span class="ok">已实测：点进去直接进服</span><span>1.8.8</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://radiant.eagler.host/','Radiant')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://radiant.eagler.host/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">6</div>
+        <img class="lbimg" src="srv/final/clever.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Clever-Teaching<em>clever-teaching.com</em></div>
+          <div class="lbt"><span class="ok">已实测：点进去直接进服</span><span>1.8.8</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://clever-teaching.com/','Clever')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://clever-teaching.com/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+    </div>
+    <div class="lbnote">这 6 个都实测过了，点“进入”会直接连上服务器并弹出登录/注册；进服后先 /register 密码 密码。ArchMC 的 1.8.8 会超时，走 1.12.2 入口进。</div>
+    </div>
+  </section>
+
+  <!-- ===== PvP 服务器排行榜 ===== -->
+  <section id="pvpservers" style="margin-top:26px"><h2>PvP 服务器排行榜 <button class="go ghost lbtoggle" id="pvptoggle" onclick="pvpToggle()" aria-expanded="true">收起榜单</button></h2>
+    <div id="pvpbody">
+    <div class="lb">
+      <div class="lbrow s1">
+        <div class="rk">1</div>
+        <img class="lbimg" src="srv/final/zentic.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Zentic<em>zentic.cc</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>练习 PvP · 水晶 FFA · BedWars · SkyWars</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://zentic.cc/','Zentic')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://zentic.cc/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow s2">
+        <div class="rk">2</div>
+        <img class="lbimg" src="srv/final/archmc.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">ArchMC<em>arch.mc</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>KitPvP · 决斗 · BedWars</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://arch.mc/','ArchMC')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://arch.mc/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow s3">
+        <div class="rk">3</div>
+        <img class="lbimg" src="srv/final/voidsent.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Voidsent MC<em>mc.voidsent.net</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>练习 PvP（剑/斧/水晶/UHC）+ Pitfall 混战</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://mc.voidsent.net/','Voidsent MC')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://mc.voidsent.net/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">4</div>
+        <img class="lbimg" src="srv/final/mercury.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">MercuryMC<em>mercurymc.net</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>竞争型 Factions PvP</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://mercurymc.net/','MercuryMC')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://mercurymc.net/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">5</div>
+        <img class="lbimg" src="srv/final/bedwetter.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Bedwetter<em>bedwetr.bytommy.uk</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>BedWars · 搭桥练习</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://bedwetr.bytommy.uk/','Bedwetter')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://bedwetr.bytommy.uk/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">6</div>
+        <img class="lbimg" src="srv/final/lamp.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Lamp Network<em>mc.lamplifesteal.xyz</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>Lifesteal 偷心 PvP</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://mc.lamplifesteal.xyz/','Lamp Network')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://mc.lamplifesteal.xyz/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+    </div>
+    <div class="lbnote">这 6 个偏 PvP 的服全部 1.8.8 直连，服务器都实测过 WebSocket 能握手（在线可连）。点“进入”会直接打开 1.8.8 客户端连上去；PvP 服一般要先 /register 密码 密码。</div>
+    </div>
+  </section>
+
+  <!-- ===== 起床战争热门服务器榜 ===== -->
+  <section id="bedwarsservers" style="margin-top:26px"><h2>起床战争热门服务器榜 <button class="go ghost lbtoggle" id="bwtoggle" onclick="bwToggle()" aria-expanded="true">收起榜单</button></h2>
+    <div id="bwbody">
+    <div class="lb">
+      <div class="lbrow s1">
+        <div class="rk">1</div>
+        <img class="lbimg" src="srv/final/archmc.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">ArchMC<em>arch.mc</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>BedWars · KitPvP · 决斗 · 883 人在线</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://arch.mc/','ArchMC')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://arch.mc/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow s2">
+        <div class="rk">2</div>
+        <img class="lbimg" src="srv/final/zentic.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Zentic Network<em>zentic.cc</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>BedWars（等级/任务/自定义地图）· SkyWars · Practice</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://zentic.cc/','Zentic')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://zentic.cc/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow s3">
+        <div class="rk">3</div>
+        <img class="lbimg" src="srv/final/zyth.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">ZythMC<em>mc.zyth.me</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>BedWars · OneBlock · Survival（低延迟）</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://mc.zyth.me/','ZythMC')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://mc.zyth.me/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">4</div>
+        <img class="lbimg" src="srv/final/sme.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">SME MC<em>play.sme-mc.us</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.12.2</span><span>BedWars · 决斗 · Survival，走 1.12.2 入口</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.12.2','wss://play.sme-mc.us/','SME MC')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://play.sme-mc.us/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+      <div class="lbrow">
+        <div class="rk">5</div>
+        <img class="lbimg" src="srv/final/bedwetter.png" alt="" loading="lazy">
+        <div class="lbm">
+          <div class="lbn">Bedwetter<em>bedwetr.bytommy.uk</em></div>
+          <div class="lbt"><span class="ok">已连通：点进去直连</span><span>1.8.8</span><span>专注 BedWars + 搭桥练习，练手首选</span></div>
+        </div>
+        <div class="lba">
+          <button class="go" onclick="lbJoin('1.8.8','wss://bedwetr.bytommy.uk/','Bedwetter')">进入 →</button>
+          <button class="go ghost" onclick="mpPickServer('wss://bedwetr.bytommy.uk/')" style="padding:9px 14px;font-size:12.5px">复制地址</button>
+        </div>
+      </div>
+    </div>
+    <div class="lbnote">这 5 个都是 eaglercraft 官方目录里明确开了起床战争（BedWars）的服，WebSocket 已逐个实测能握手。点“进入”直接打开对应版本客户端连上去；进服先 /register 密码 密码。</div>
+    </div>
+  </section>
+
+  <!-- ===== 联机 · 聊天室 ===== -->
+  <section id="online" style="margin-top:26px"><h2>联机 · 聊天室</h2>
+    <div id="mpgate"><button class="go" onclick="mpOpen()" style="padding:12px 30px;font-size:15px">打开聊天大厅</button></div>
+    <div class="mp" id="mppanel">
+      <div class="mphead">
+        <span class="dot" id="mpdot"></span>
+        <span id="mpstat">正在连接大厅…</span>
+        <span class="mpcount"><b id="mponline">0</b> 人在线</span>
+        <button class="go ghost" onclick="mpRename()" style="padding:5px 12px;font-size:12px" id="mpname">我：玩家</button>
+        <button class="go ghost" onclick="mpClose()" style="padding:6px 14px;font-size:12.5px">收起聊天大厅</button>
+      </div>
+      <div class="mprow">
+        <input id="mproom" class="mpin" placeholder="房间号，例如 hao1" maxlength="16">
+        <button class="go" onclick="mpCreate()" style="padding:9px 20px;font-size:13px">创建聊天房间</button>
+        <button class="go ghost" onclick="mpJoin(document.getElementById('mproom').value)" style="padding:9px 16px;font-size:13px">进入房间</button>
+        <button class="go ghost" onclick="mpLeave()" style="padding:9px 16px;font-size:13px">离开房间</button>
+      </div>
+      <div class="mptip" style="margin-top:8px">只有 <b>1.8.8</b> 和 <b>1.12.2</b> 能进别人的世界：房主开单人世界 → 暂停菜单 <b>Invite / 共享世界</b> → 出邀请码；你去 <b>多人游戏 → 直接连接 → 加入共享世界</b> 填邀请码。两边中继必须是同一个。</div>
+      <div class="mprow" style="margin-top:8px">
+        <input id="mprelay" class="mpin" placeholder="中继地址：wss://…（保存后进游戏直接粘贴）" maxlength="150">
+        <button class="go ghost" onclick="mpSaveRelay()" style="padding:9px 16px;font-size:13px">保存</button>
+        <button class="go ghost" onclick="mpCopyRelay()" style="padding:9px 16px;font-size:13px">复制</button>
+      </div>
+      <details class="mpguide">
+        <summary>怎么设置中继地址？（点开看 3 步）</summary>
+        <ol>
+          <li>进游戏 → 主菜单 <b>多人游戏</b> → 右下角 <b>Network Settings（网络设置）</b></li>
+          <li>点 <b>Add Relay</b>，粘贴下面某个地址，选中它当首选中继</li>
+          <li>房主和朋友填<b>同一个</b>中继，否则两边找不到对方的世界</li>
+        </ol>
+        <div class="relays">
+          <button onclick="mpPickRelay('wss://relay.mcjs.link')">wss://relay.mcjs.link · 国内公益</button>
+          <button onclick="mpPickRelay('wss://relay.deev.is/')">wss://relay.deev.is/</button>
+          <button onclick="mpPickRelay('wss://relay.lax1dude.net/')">wss://relay.lax1dude.net/</button>
+          <button onclick="mpPickRelay('wss://relay.shhnowisnottheti.me/')">wss://relay.shhnowisnottheti.me/</button>
+        </div>
+        <a class="guide-link" href="https://www.bilibili.com/opus/1128112850113396755" target="_blank" rel="noopener">B 站图文教程（共享世界怎么联机）→</a>
+      </details>
+      <div class="srvbox">
+        <div class="srvh">公开服务器 <span>点一下复制地址 → 进游戏：多人游戏 → 直接连接 → 粘贴 → 加入</span></div>
+        <div class="relays">
+          <button onclick="mpPickServer('wss://mc.arch.lol/')">ArchMC · mc.arch.lol</button>
+          <button onclick="mpPickServer('wss://play.ggsmp.net/')">GG SMP · play.ggsmp.net</button>
+          <button onclick="mpPickServer('wss://clever-teaching.com/')">Clever-Teaching</button>
+          <button onclick="mpPickServer('wss://messcraft.ovh/')">MessCraft · messcraft.ovh</button>
+          <button onclick="mpPickServer('wss://radiant.eagler.host/')">Radiant Network</button>
+          <button onclick="mpPickServer('wss://eagler.carrot-craft.org')">CarrotCraft</button>
+        </div>
+      </div>
+      <div class="mprooms" id="mprooms"></div>
+      <div class="chat" id="chat"></div>
+      <div class="mprow">
+        <input id="mpmsg" class="mpin" placeholder="说点什么…（回车发送）" maxlength="200" onkeydown="if(event.key==='Enter')mpSend()">
+        <button class="go" onclick="mpSend()" style="padding:9px 22px;font-size:13px">发送</button>
+        <button class="go ghost" onclick="mpInvite()" style="padding:9px 16px;font-size:13px">带人进我的世界</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2026 系列 ===== -->
+  <section>
+    <h2>2026 系列</h2>
+    <div class="list">
+      <div class="row hot">
+        <img class="thumb" src="封面-26.4.jpg" alt="Minecraft 封面：minecraft-26.4">
+        <div>
+          <div class="name">Minecraft 26.4</div>
+          <div class="tags"><span class="t g">最新</span><span class="t">78 MB</span><span class="t">首次加载较慢</span></div>
+          <div class="desc">目前最新的构建，带皮肤、披风、Mods 入口，角落还有 Merry Xmas 彩蛋。</div>
+        </div>
+        <button class="go" onclick="go('games/minecraft-26.4.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-26.3.jpg" alt="Minecraft 封面：minecraft-26.3">
+        <div>
+          <div class="name">Minecraft 26.3</div>
+          <div class="tags"><span class="t">74 MB</span><span class="t">加载较久</span></div>
+          <div class="desc">26.4 的上一版，功能基本相同，想对比差异可以两个都开着玩。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-26.3.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-26.2.jpg" alt="Minecraft 封面：minecraft-26.2">
+        <div>
+          <div class="name">Minecraft 26.2</div>
+          <div class="tags"><span class="t">73 MB</span><span class="t">带皮肤</span></div>
+          <div class="desc">26 系列里较早的一版，皮肤支持和 26.3 / 26.4 一致。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-26.2.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 1.21 高版本 ===== -->
+  <section>
+    <h2>1.21 高版本</h2>
+    <div class="list">
+      <div class="row hot">
+        <img class="thumb" src="封面-1.21.11.jpg" alt="Minecraft 封面：1.21.11">
+        <div>
+          <div class="name">Minecraft 1.21.11</div>
+          <div class="tags"><span class="t g">社区移植</span><span class="t">约 215 MB</span><span class="t y">仅 WASM</span></div>
+          <div class="desc">社区移植的 1.21.11，进游戏先看到我们自己的启动画面。</div>
+        </div>
+        <button class="go" onclick="go('games/minecraft-1.21.11.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 基岩版（Bedrock） ===== -->
+  <section id="bedrock">
+    <h2>基岩版 · Bedrock Edition</h2>
+    <div class="list">
+      <div class="row">
+        <img class="thumb" src="封面-基岩版.jpg" alt="Minecraft Bedrock Edition 官方主视觉">
+        <div>
+          <div class="name">Minecraft 基岩版（Bedrock）</div>
+          <div class="tags"><span class="t y">需装客户端</span><span class="t g">官方版</span></div>
+          <div class="desc">原版基岩版是 C++ 程序，只能装客户端跑。装了的话右边「启动本机基岩版」直接从网页拉起来，没装会跳微软商店安装页。<br>官方 2026-12 有个浏览器版 Cronus，但必须连它的官方服务器解锁，官方自己都把入口按钮禁用了，所以搬不进本地站。</div>
+        </div>
+        <div class="acts">
+          <button class="go" onclick="bedrockLaunch()">启动本机基岩版</button>
+          <button class="go ghost" onclick="window.open('https://www.minecraft.net/zh-hans/download','_blank','noopener')">官方下载页 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 1.9 – 1.20 ===== -->
+  <section>
+    <h2>1.9 – 1.20 正式版</h2>
+    <div class="list">
+      <div class="row hot">
+        <img class="thumb" src="封面-1.20.6.jpg" alt="Minecraft 封面：1.20.6">
+        <div>
+          <div class="name">Minecraft 1.20.6</div>
+          <div class="tags"><span class="t g">社区移植</span><span class="t">53 MB</span></div>
+          <div class="desc">1.20 世代最新补丁版，主菜单就是樱花林全景，试炼密室、铜块、重锤全在里面。</div>
+        </div>
+        <button class="go" onclick="go('games/minecraft-1.20.6.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.19.4.jpg" alt="Minecraft 封面：1.19.4">
+        <div>
+          <div class="name">Minecraft 1.19.4</div>
+          <div class="tags"><span class="t">109 MB</span><span class="t y">首次加载最慢</span></div>
+          <div class="desc">深海回响、红树林、监守者都在这一代。文件最大，进去前会有一次加载倒计时。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.19.4.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.16.5.jpg" alt="Minecraft 封面：1.16.5">
+        <div>
+          <div class="name">Minecraft 1.16.5</div>
+          <div class="tags"><span class="t g">下界更新</span><span class="t">44 MB</span></div>
+          <div class="desc">下界更新末期版本，猪灵交易、远古残骸、下界合金装备，主界面背景就是下界森林。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.16.5.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.14.4.jpg" alt="Minecraft 封面：1.14.4">
+        <div>
+          <div class="name">Minecraft 1.14.4</div>
+          <div class="tags"><span class="t g">村庄与掠夺</span><span class="t">34 MB</span></div>
+          <div class="desc">新版村庄、村民职业、掠夺者袭击都从这代开始。进去先选是否过滤脏话。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.14.4.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.9.4.jpg" alt="Minecraft 封面：1.9.4">
+        <div>
+          <div class="name">Minecraft 1.9.4</div>
+          <div class="tags"><span class="t g">战斗更新</span><span class="t">25 MB</span></div>
+          <div class="desc">战斗更新末期，盾牌、双手各持一件物品、鞘翅滑翔，经典 PvP 手感。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.9.4.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 经典版 ===== -->
+  <section>
+    <h2>经典正式版</h2>
+    <div class="list">
+      <div class="row">
+        <div class="thumb retro"><span>1.6.4</span></div>
+        <div>
+          <div class="name">Minecraft 1.6.4</div>
+          <div class="tags"><span class="t g">2013</span><span class="t">29 MB</span><span class="t">马与鞍</span></div>
+          <div class="desc">1.6 “马与鞍”的收尾版本：马、驴、拴绳、地毯盔甲都在这一代，最后一个还带老式音效的版本。</div>
+          <div class="meta"><b>原始版本</b> 1.6.4 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go" onclick="go('games/minecraft-1.6.4.html')">开始 →</button>
+      </div>
+      <div class="row hot">
+        <img class="thumb" src="封面-1.8.8.jpg" alt="Minecraft 封面：minecraft-1.8.8">
+        <div>
+          <div class="name">Minecraft 1.8.8 <span style="font-size:12px;color:#9aa0a6;font-weight:400">WASM</span></div>
+          <div class="tags"><span class="t g">推荐</span><span class="t">16 MB</span><span class="t g">加载最快</span></div>
+          <div class="desc">日常玩的默认选项。单人/局域网都支持，PvP 服务器全兼容，低配机也跑得动。</div>
+        </div>
+        <button class="go" onclick="go('games/minecraft-1.8.8.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.8.8-JS.jpg" alt="Minecraft 封面：minecraft-1.8.8-js">
+        <div>
+          <div class="name">Minecraft 1.8.8 <span style="font-size:12px;color:#9aa0a6;font-weight:400">JS</span></div>
+          <div class="tags"><span class="t">35 MB</span><span class="t y">老浏览器兼容</span></div>
+          <div class="desc">纯 JavaScript 版，不要求 WASM 支持。浏览器版本很老、上面那个打不开时用这个，代价是帧数低一些。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.8.8-js.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.12.2.jpg" alt="Minecraft 封面：minecraft-1.12.2">
+        <div>
+          <div class="name">Minecraft 1.12.2 <span style="font-size:12px;color:#9aa0a6;font-weight:400">WASM</span></div>
+          <div class="tags"><span class="t g">内容最多</span><span class="t">22 MB</span></div>
+          <div class="desc">1.12.2 原版内容：彩色混凝土、鹦鹉、配方书都在，跑起来也顺。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.12.2.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.12.2-JS.jpg" alt="Minecraft 封面：minecraft-1.12.2-js">
+        <div>
+          <div class="name">Minecraft 1.12.2 <span style="font-size:12px;color:#9aa0a6;font-weight:400">JS</span></div>
+          <div class="tags"><span class="t">43 MB</span><span class="t y">比较慢</span></div>
+          <div class="desc">1.12.2 的 JS 移植版，只在 WASM 版跑不起来时作为备选。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.12.2-js.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <img class="thumb" src="封面-1.5.2.jpg" alt="Minecraft 封面：minecraft-1.5.2">
+        <div>
+          <div class="name">Minecraft 1.5.2</div>
+          <div class="tags"><span class="t">22 MB</span><span class="t">初代</span></div>
+          <div class="desc">最早的一版移植，红石和刷怪塔玩法经典，界面比较朴素。进去先按任意键开启声音。</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.5.2.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>1.2.5</span></div>
+        <div>
+          <div class="name">Minecraft 1.2.5</div>
+          <div class="tags"><span class="t g">2012</span><span class="t">6 MB</span><span class="t">体积最小</span></div>
+          <div class="desc">1.2 的收尾版：丛林、橡木、猫和铁傀儡都在这一代，文件小、老电脑最容易跑起来。</div>
+          <div class="meta"><b>原始版本</b> 1.2.5 · <b>构建</b> Eaglercraft IR · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.2.5.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 1.8.8 PvP 客户端 ===== -->
+  <section>
+    <h2>1.8.8 PvP 客户端</h2>
+    <div class="list">
+      <div class="row">
+        <div class="thumb retro"><span>ASTRA<br>1.6.0</span></div>
+        <div>
+          <div class="name">Astra Client 1.6.0</div>
+          <div class="tags"><span class="t g">基于 1.8.8</span><span class="t">67 MB</span><span class="t y">加载较久</span></div>
+          <div class="desc">社区做的 1.8.8 PvP 客户端，带准星、击退显示、帧数面板这些对打小工具，外观也换过。</div>
+          <div class="meta"><b>底层版本</b> 1.8.8 · <b>构建</b> Eaglercraft IR · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.8.8-astra.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>STARLIKE<br>0.4.2</span></div>
+        <div>
+          <div class="name">Starlike Client 0.4.2</div>
+          <div class="tags"><span class="t g">基于 1.8.8</span><span class="t">31 MB</span></div>
+          <div class="desc">另一个 1.8.8 PvP 客户端，界面偏简洁，开了就走，适合直接进服务器打一场。</div>
+          <div class="meta"><b>底层版本</b> 1.8.8 · <b>构建</b> Eaglercraft IR · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.8.8-starlike.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>Z<br>1.11</span></div>
+        <div>
+          <div class="name">Z Client 1.11</div>
+          <div class="tags"><span class="t g">基于 1.8.8</span><span class="t">25 MB</span></div>
+          <div class="desc">第三个 1.8.8 客户端构建，和上面两个功能接近，谁跑得顺就用谁。</div>
+          <div class="meta"><b>底层版本</b> 1.8.8 · <b>构建</b> Eaglercraft IR · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-1.8.8-z1.11.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 远古版 ===== -->
+  <section>
+    <h2>远古版</h2>
+    <div class="list">
+      <div class="row">
+        <div class="thumb retro"><span>CLASSIC<br>0.30</span></div>
+        <div>
+          <div class="name">Minecraft Classic 0.30</div>
+          <div class="tags"><span class="t g">2009</span><span class="t">3.6 MB</span><span class="t">秒开</span></div>
+          <div class="desc">一切的起点：网页版创造的原始形态，只有方块和创造模式，打开就直接生成世界。</div>
+          <div class="meta"><b>原始版本</b> Minecraft Classic 0.30 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go" onclick="go('games/minecraft-classic-0.30.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>INDEV</span></div>
+        <div>
+          <div class="name">Minecraft Indev</div>
+          <div class="tags"><span class="t g">2010</span><span class="t">1.1 MB</span><span class="t">有教程关</span></div>
+          <div class="desc">生存雏形：第一次有血量、光照和地图生成，还带一个官方教学关卡。</div>
+          <div class="meta"><b>原始版本</b> Indev · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-indev.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>INFDEV</span></div>
+        <div>
+          <div class="name">Minecraft Infdev</div>
+          <div class="tags"><span class="t g">2010</span><span class="t">1.4 MB</span><span class="t">无限地图</span></div>
+          <div class="desc">无限世界从这一版开始，地形按区块无限延伸，走多远都不撞墙。</div>
+          <div class="meta"><b>原始版本</b> Infdev · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-infdev.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Alpha / Beta ===== -->
+  <section>
+    <h2>Alpha · Beta 测试版</h2>
+    <div class="list">
+      <div class="row">
+        <div class="thumb retro"><span>BETA<br>1.7.3</span></div>
+        <div>
+          <div class="name">Minecraft Beta 1.7.3</div>
+          <div class="tags"><span class="t g">2011</span><span class="t">13 MB</span><span class="t y">活塞时代</span></div>
+          <div class="desc">Beta 最后一版：活塞、TNT 大炮、浮空岛玩法全在这代火起来，老玩家最熟的一段。</div>
+          <div class="meta"><b>原始版本</b> Beta 1.7.3 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-beta-1.7.3.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>BETA<br>1.7.3<br>JS</span></div>
+        <div>
+          <div class="name">Minecraft Beta 1.7.3 <span style="font-size:12px;color:#9aa0a6;font-weight:400">JS</span></div>
+          <div class="tags"><span class="t g">2011</span><span class="t">16 MB</span><span class="t y">另一构建</span></div>
+          <div class="desc">同一个 Beta 1.7.3，换成纯 JS 打包的版本。上面那个跑不动或声音不对时换这个试试。</div>
+          <div class="meta"><b>原始版本</b> Beta 1.7.3 · <b>构建</b> Eaglercraft IR · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-beta-1.7.3-js.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>BETA<br>1.3</span></div>
+        <div>
+          <div class="name">Minecraft Beta 1.3</div>
+          <div class="tags"><span class="t g">2011</span><span class="t">4.3 MB</span><span class="t">红石灯</span></div>
+          <div class="desc">红石灯、木半砖、床的邻居版本，世界生成还带着 Beta 早期的粗糙味道。</div>
+          <div class="meta"><b>原始版本</b> Beta 1.3 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-beta-1.3.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>BETA<br>1.2_02</span></div>
+        <div>
+          <div class="name">Minecraft Beta 1.2_02</div>
+          <div class="tags"><span class="t g">2011</span><span class="t">35 MB</span><span class="t">染料 / 鱿鱼</span></div>
+          <div class="desc">染料、鱿鱼、蛋糕陆续进来的阶段，也是很多老整合包指定的底层版本。</div>
+          <div class="meta"><b>原始版本</b> Beta 1.2_02 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-beta-1.2_02.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>BETA<br>1.1</span></div>
+        <div>
+          <div class="name">Minecraft Beta 1.1</div>
+          <div class="tags"><span class="t g">2011</span><span class="t">23 MB</span><span class="t y">年味最重</span></div>
+          <div class="desc">Beta 最早的版本之一：没床、没疾跑，雪球能砸怪，老玩家说的“纯原始生存”就是这儿。</div>
+          <div class="meta"><b>原始版本</b> Beta 1.1 · <b>构建</b> Eaglercraft IR · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-beta-1.1.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>ALPHA<br>1.2.6</span></div>
+        <div>
+          <div class="name">Minecraft Alpha 1.2.6</div>
+          <div class="tags"><span class="t g">2010</span><span class="t">8.2 MB</span><span class="t">下界反应堆</span></div>
+          <div class="desc">Alpha 末期：下界反应堆、地狱岩、雪地世界，生存刚有点完整样子。</div>
+          <div class="meta"><b>原始版本</b> Alpha 1.2.6 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-alpha-1.2.6.html')">开始 →</button>
+      </div>
+      <div class="row">
+        <div class="thumb retro"><span>ALPHA<br>1.0.6_03</span></div>
+        <div>
+          <div class="name">Minecraft Alpha 1.0.6_03</div>
+          <div class="tags"><span class="t g">2010</span><span class="t">约 41 MB</span><span class="t">万圣节</span></div>
+          <div class="desc">万圣节更新那一代，南瓜、地狱、昼夜交替刚上线，Alpha 的味道最浓。</div>
+          <div class="meta"><b>原始版本</b> Alpha 1.0.6_03 · <b>构建</b> Eaglercraft · <b>界面</b> 英文</div>
+        </div>
+        <button class="go ghost" onclick="go('games/minecraft-alpha-1.0.6_03.html')">开始 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 模组与资源包 ===== -->
+  <section id="mods">
+    <h2>模组 / 光影 / 整合包</h2>
+    <div class="modbar">
+      <button class="go" onclick="openMod('add')">添加模组</button>
+      <button class="go ghost" onclick="openMod('del')">卸下模组</button>
+      <span class="modcount" id="modcount"></span>
+    </div>
+    
+
+    <div class="group-head" style="margin-top:6px"><h2 style="font-size:17px">资源包 · 24 个</h2></div>
+    <div class="facts" style="margin-bottom:16px">
+      <span class="fact">Absolute 16x</span><span class="fact">Ranked Bedwars 16x</span><span class="fact">Dewier 2k</span>
+      <span class="fact">Nicofruit 16x</span><span class="fact">Luminous 16x</span><span class="fact">Astral 16x</span>
+      <span class="fact">Blue 128x</span><span class="fact">Purp 16x</span><span class="fact">Fruitful 32x</span>
+      <span class="fact">Good Question 32x</span><span class="fact">Nebula 32x</span><span class="fact">Smurf Cat 16x</span>
+      <span class="fact">Bombies 80k 16x</span><span class="fact">Bedlessnoob 200k</span><span class="fact">Wallifault</span>
+      <span class="fact">Dewier 32x</span><span class="fact">Bombies 180k</span><span class="fact">Dario 16x</span>
+      <span class="fact">Holiday 32x</span><span class="fact">Soycubu v2</span><span class="fact">Snowfault 16x</span>
+      <span class="fact">New Style Blue</span><span class="fact">Dewier 20k Crimson</span><span class="fact">Hurtin FPS edit</span>
+    </div>
+  </section>
+
+  <!-- ===== 赞助 ===== -->
+  <section id="sponsor">
+    <h2>赞助一下</h2>
+    <div class="sponsor">
+      <p>制作不易，这些版本是我一个一个找、一个一个试出来的。</p>
+      <p>我现在还是一个小学生，做站、修 bug、找客户端全靠自己课后摸索，</p>
+      <p><b>如果你玩得开心，求赞助一杯奶茶，谢谢！</b></p>
+      <button class="go" onclick="sponsor()">赞助</button>
+      <div class="tip">点开爱发电，选金额扫码就行</div>
+    </div>
+  </section>
+
+<footer>
+    本地版：双击本文件即可打开，不需要联网。<br>
+    页面里的游戏客户端来自 Eaglercraft（浏览器版 Minecraft 项目），仅供个人离线体验。
+  </footer>
+
+</div>
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mtitle" id="mtitle">你想添加到什么版本？</div>
+    
+    <div class="vlist" id="mlist"></div>
+    <div style="margin-top:16px">
+      <button class="go ghost" id="backbtn" onclick="backVer()" style="display:none">返回</button>
+      <button class="go ghost" onclick="closeMod()">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 右上角：招员工 -->
+<div id="teamCorner">
+  <img id="teamAva" src="hkc-team.png" alt="HKC 团队">
+  <div class="cap">招员工了！快快来进入团队把!<br>(点击头像填写信息进入团队)</div>
+  <button class="go" id="teamBtn" onclick="teamOpenChat()">团队群 <b id="teamNum">1</b></button>
+  <button class="go ghost" id="accBtn" style="font-size:11px;padding:5px 10px" onclick="accEntry()">名字登录</button>
+  <button class="go ghost" id="msBtn" style="font-size:11px;padding:5px 10px">邮箱登录</button>
+  <a class="go ghost" href="team.html" style="font-size:11px;padding:5px 10px;text-decoration:none;display:inline-block">团队启动页</a>
+</div>
+
+<!-- 名字账户：注册 / 登录 -->
+<div class="mask" id="accMask">
+  <div class="modal">
+    <div class="mtitle" id="accTitle">名字注册</div>
+    <div class="mhint">起一个名字、设一个密码就注册好了；换电脑或手机点「名字登录」，输同一个名字和密码，就能进你自己的主页。</div>    <div class="acctabs">
+      <button class="atab on" id="accTabReg" onclick="accTab('reg')">注册</button>
+      <button class="atab" id="accTabIn" onclick="accTab('in')">登录</button>
+    </div>
+    <label class="tfield">名字<input id="accName" maxlength="16" placeholder="2-16 个字，例：HAO_JIAXIANG"></label>
+    <label class="tfield">密码<input id="accPass" type="password" maxlength="40" placeholder="至少 4 位，别用生日"></label>
+    <label class="tfield" id="accPass2Wrap">再输一次密码<input id="accPass2" type="password" maxlength="40" placeholder="和上面一样"></label>
+    <label class="tfield">换设备？粘账号码也能进<input id="accCode" maxlength="900" placeholder="HKC1.…（在本机「我的主页 → 复制账号码」拿到）"></label>
+    <div style="margin:0 0 6px"><button class="go ghost" onclick="accImport()" style="font-size:12.5px;padding:8px 14px">导入账号码</button></div>
+    <div class="mhint" id="accHint">密码不会明文保存，只存一段加盐哈希。换设备时在这台点「我的主页 → 复制账号码」带过去，就能用名字 + 密码进。</div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="go" id="accSubmit" onclick="accSubmit()">注册并进入我的主页</button>
+      <button class="go ghost" onclick="accClose()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 我的主页 -->
+<div id="mePage">
+  <div class="mecard">
+    <div class="meava" id="meAva">?</div>
+    <div class="mename" id="meName">名字</div>
+    <div class="mesub" id="meSub"></div>
+    <div class="mestats" id="meStats"></div>
+    <div class="mebtns">
+      <button class="go" onclick="meClose()">继续玩</button>
+      <button class="go ghost" onclick="meOpen()">刷新数据</button>
+      <button class="go ghost" onclick="meCopyCode()">复制账号码</button>
+      <button class="go ghost" onclick="meLogout()">退出登录</button>
+    </div>
+    <div class="memode" id="meMode"></div>
+  </div>
+</div>
+
+<!-- 报名表单 -->
+<div class="mask" id="teamMask">
+  <div class="modal">
+    <div class="mtitle" id="teamTitle">加入团队</div>
+    <div class="mhint" id="teamSub">名字、联系电话、擅长编程类型、出生日期，四项填好就算进团队。</div>
+    <label class="tfield">名字<input id="tfName" maxlength="16" placeholder="你的名字"></label>
+    <label class="tfield">联系电话<input id="tfPhone" maxlength="20" placeholder="手机号（方便联系你）"></label>
+    <label class="tfield">擅长编程类型<input id="tfSkill" maxlength="40" placeholder="Java / Python / 前端 / MC 模组 …"></label>
+    <label class="tfield">出生日期<input id="tfBirth" type="date"></label>
+    <div style="margin-top:16px">
+      <button class="go" id="tfOk">填好了，进入团队</button>
+      <button class="go ghost" onclick="teamClose()" style="margin-left:8px">先不加入</button>
+      <button class="go ghost" id="tfQuit" style="margin-left:8px;display:none">退出团队</button>
+    </div>
+  </div>
+</div>
+
+<!-- 团队群 -->
+<div id="teamChat">
+  <div class="th"><span>团队群</span><b id="tcnum">1</b><span>人在线</span><span id="tcbadge" style="display:none;color:#ffd166;font-size:11px;border:1px solid rgba(255,209,102,.45);border-radius:999px;padding:1px 7px">群主</span><button class="go ghost" id="tnoticeBtn" style="display:none;font-size:11px;padding:3px 9px;margin-left:auto">发公告</button><button class="x" style="margin-left:8px" onclick="teamCloseChat()">×</button></div>
+  <div id="tnotice" style="display:none;padding:7px 11px;font-size:12px;line-height:1.6;color:#ffe6a8;background:rgba(80,60,10,.42);border-bottom:1px solid rgba(255,209,102,.3)"></div>
+  <div id="tclog"></div>
+  <div class="cr">
+    <input id="tcmsg" maxlength="200" placeholder="和队友说点什么…" onkeydown="if(event.key==='Enter')teamSend()">
+    <button class="go" onclick="teamSend()">发送</button>
+  </div>
+</div>
+
+<!-- 邮箱登录（任意邮箱通用） -->
+<div class="mask" id="msMask">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <img src="hkc-team.png" alt="HKC" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:rgba(8,12,16,.6);border:2px solid rgba(121,196,55,.5);padding:3px">
+      <div class="mtitle" style="margin:0">登录 HKC 团队</div>
+    </div>
+    <div class="mhint" id="msHint">任意邮箱都能登录：QQ、163、Gmail、Outlook、学校邮箱都行。HKC 会往这个邮箱发一条验证码，填回来才算登录成功。</div>
+    <label class="tfield">你的邮箱<input id="msMail" maxlength="80" placeholder="例：abc@qq.com / abc@163.com / abc@gmail.com"></label>
+    <label class="tfield">邮箱验证码<input id="msCode" maxlength="6" placeholder="6 位数字，点下面发送"></label>
+    <div style="margin-top:12px;font-size:12px;color:#8b939b;line-height:1.7" id="msState"></div>
+    <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+      <span style="color:#8ed94a">本月已登录 <b id="msMonthN">—</b> 人</span>
+      <span style="color:#ffd166" id="msQuota">本机本月验证码额度：1/1</span>
+    </div>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-size:12px;color:#8b939b">发信配置（站长填一次就够）</summary>
+      <label class="tfield">EmailJS Public Key<input id="mjPub" placeholder="在 emailjs.com → Account 里"></label>
+      <label class="tfield">Service ID<input id="mjSvc" placeholder="Email Services 里的 ID"></label>
+      <label class="tfield">Template ID<input id="mjTpl" placeholder="Email Templates 里的 ID"></label>
+      <button class="go ghost" id="mjSave" style="margin-top:8px;font-size:12px;padding:7px 14px">保存配置</button>
+    </details>
+    <div style="margin-top:16px">
+      <button class="go" id="msReal" style="display:none">改用微软官方账号验证（可选）</button>
+      <button class="go ghost" id="msSendCode">发送验证码</button>
+      <button class="go ghost" id="msOk">验证并登录</button>
+      <button class="go ghost" id="msOut" style="margin-left:8px;display:none">退出登录</button>
+      <button class="go ghost" onclick="document.getElementById('msMask').classList.remove('on')" style="margin-left:8px">取消</button>
+    </div>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-size:12px;color:#8b939b">微软登录配置（站长填一次就够）</summary>
+      <label class="tfield">Azure 应用(客户端)ID<input id="msCid" maxlength="60" placeholder="Azure 门户 → 应用注册 → 应用程序(客户端)ID"></label>
+      <div style="font-size:12px;color:#8b939b;line-height:1.7;margin-top:6px">
+        重定向地址（Azure 里要填一模一样的）：<br>
+        <code id="msRedir" style="color:#8ed94a;word-break:break-all">—</code>
+        <button class="go ghost" id="msCidCopy" style="font-size:12px;padding:5px 10px;margin-left:6px">复制</button>
+      </div>
+      <button class="go ghost" id="msCidSave" style="margin-top:8px;font-size:12px;padding:7px 14px">保存微软配置</button>
+    </details>
+  </div>
+</div>
+<div id="load"><div id="loadtxt">正在加载…</div><div class="lbar"><i></i></div></div>
+<div class="mask" id="mpmask">
+  <div class="modal">
+    <div class="mtitle" id="mpmtitle">带人进我的世界</div>
+    <div id="mpbody"></div>
+    <div style="margin-top:16px"><button class="go ghost" onclick="document.getElementById('mpmask').classList.remove('on')">关闭</button></div>
+  </div>
+</div>
+
+<script>
+  /* 把下面的地址换成自己的爱发电主页，例如 https://afdian.net/a/你的ID */
+  var SPONSOR_URL = 'https://ifdian.net/a/hao0mc';
+  function sponsor() { window.open(SPONSOR_URL, '_blank'); }
+</script>
+<script>
+(function () {
+  var VERS = ['1.21.11', '1.20.6', '1.19.4', '1.16.5', '1.14.4', '1.9.4', '1.5.2', '1.8.8', '1.8.8 JS', '1.12.2', '1.12.2 JS', '26.2', '26.3', '26.4'];
+  var OPT = [
+    ['Sodium', '优化 · 渲染'],
+    ['Lithium', '优化 · 通用性能'],
+    ['Starlight', '优化 · 光照引擎'],
+    ['FerriteCore', '优化 · 内存占用'],
+    ['Krypton', '优化 · 网络栈'],
+    ['Entity Culling', '优化 · 实体剔除'],
+    ['More Culling', '优化 · 更多剔除'],
+    ['ImmediatelyFast', '优化 · 界面渲染'],
+    ['Dynamic FPS', '优化 · 后台降帧'],
+    ['Clumps', '优化 · 经验球合并'],
+    ['FastLoad', '优化 · 区块加载'],
+    ['C2ME', '优化 · 多线程区块'],
+    ['Noisium', '优化 · 地形生成'],
+    ['Memory Leak Fix', '优化 · 内存泄漏修复'],
+    ['Debugify', '优化 · 原版 bug 修复'],
+    ['Very Many Players', '优化 · 多人'],
+    ['BadOptimizations', '优化 · 杂项'],
+    ['Enhanced Block Entities', '优化 · 方块实体'],
+    ['Exordium', '优化 · 界面帧率'],
+    ['ThreadTweak', '优化 · 线程调度'],
+    ['Ksyxis', '优化 · 快速加载'],
+    ['ModernFix', '优化 · 启动加速'],
+    ['Nvidium', '优化 · GPU 渲染'],
+    ['Smooth Boot', '优化 · 平滑启动']
+  ];
+  var SHA = [
+    ['Iris Shaders', '光影 · 加载器'],
+    ['Complementary Reimagined', '光影'],
+    ['Complementary Unbound', '光影'],
+    ['BSL Shaders', '光影'],
+    ["Sildur's Vibrant", '光影'],
+    ['SEUS PTGI', '光影 · 光追'],
+    ['Chocapic13 High', '光影'],
+    ['Kappa Shader', '光影'],
+    ['MakeUp Ultra Fast', '光影 · 低配'],
+    ['Nostalgia Shader', '光影'],
+    ['Vanilla Plus', '光影 · 原味'],
+    ['Solas Shader', '光影'],
+    ['Rethinking Voxels', '光影 · 体素光追'],
+    ['Bliss Shader', '光影'],
+    ['Photon Shader', '光影'],
+    ['AstraLex', '光影'],
+    ['Insanity Shader', '光影'],
+    ['Tea Shader', '光影'],
+    ['Shrimple', '光影'],
+    ['DrDestens Shaders', '光影']
+  ];
+  var MODS = [
+    ['OptiFine', '优化 / 光影'],
+    ['Not Enough Items', '配方查询'],
+    ['Waila', '方块信息'],
+    ['JourneyMap', '小地图'],
+    ['Iron Chests', '更多箱子'],
+    ['Backpacks', '背包'],
+    ["Tinkers' Construct", '工具锻造'],
+    ['IndustrialCraft 2', '工业'],
+    ['BuildCraft', '管道机械'],
+    ['Thermal Expansion', '热能机械'],
+    ['Railcraft', '铁路'],
+    ['Forestry', '林业养蜂'],
+    ['Applied Energistics 2', '存储网络'],
+    ['Botania', '植物魔法'],
+    ['Thaumcraft', '神秘时代'],
+    ['Twilight Forest', '暮色森林'],
+    ["Biomes O' Plenty", '生物群系'],
+    ['Chisel', '建材雕刻'],
+    ['Extra Utilities', '实用工具'],
+    ["Steve's Carts", '矿车']
+  ];
+  var KEY = 'mc_mods_v2';
+  var BKEY = 'mc_bundles_v1';
+  var state = { mode: 'add', step: 'ver', ver: null, type: null };
+
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+  function save(o) { localStorage.setItem(KEY, JSON.stringify(o)); }
+  function loadB() { try { var o = JSON.parse(localStorage.getItem(BKEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+  function saveB(o) { localStorage.setItem(BKEY, JSON.stringify(o)); }
+  function total() { var o = load(), n = 0; for (var k in o) { if (o[k]) n += o[k].length; } return n; }
+  function bundleCount() { var b = loadB(), n = 0; for (var k in b) { if (b[k]) n += b[k].length; } return n; }
+  function paint() {
+    var n = total(), bs = bundleCount(), el = document.getElementById('modcount');
+    if (!n) { el.textContent = '还没装到任何模组'; return; }
+    el.textContent = (bs ? ('已装 ' + bs + ' 套 · ') : '已装 ') + n + ' 个模组';
+  }
+  function toast(t) {
+    var el = document.getElementById('toast');
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 1600);
+  }
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function rowOf(name, sub, btnText, btnCls, fn) {
+    var r = mk('div', 'vrow');
+    var left = mk('div', 'vleft');
+    left.appendChild(mk('span', 'vname', name));
+    if (sub) left.appendChild(mk('span', 'vtag', sub));
+    r.appendChild(left);
+    var b = mk('button', 'vbtn ' + (btnCls || ''), btnText);
+    if (fn) b.addEventListener('click', fn); else b.disabled = true;
+    r.appendChild(b);
+    return r;
+  }
+  function bundleMods(type) { return type === 'opt' ? OPT : SHA.concat(OPT); }
+  function bundleName(v, type) { return v + '版' + (type === 'opt' ? '普通版' : '光影版'); }
+
+  function render() {
+    var db = load(), bd = loadB(), box = document.getElementById('mlist'), t = document.getElementById('mtitle');
+    var back = document.getElementById('backbtn');
+    box.innerHTML = '';
+    back.style.display = (state.step === 'ver') ? 'none' : '';
+
+    if (state.step === 'ver') {
+      if (state.mode === 'add') {
+        t.textContent = '你想添加到什么版本？';
+        VERS.forEach(function (v) {
+          var n = (db[v] || []).length, bs = (bd[v] || []).length;
+          var sub = [];
+          if (bs) sub.push('已装 ' + bs + ' 套');
+          if (n) sub.push(n + ' 个模组');
+          box.appendChild(rowOf(v, sub.join(' · '), '选择', '', function () { chooseVer(v); }));
+        });
+      } else {
+        t.textContent = '你想把模组从什么版本卸下？';
+        var any = false;
+        VERS.forEach(function (v) {
+          var n = (db[v] || []).length;
+          if (!n) return;
+          any = true;
+          box.appendChild(rowOf(v, '已装 ' + n + ' 个模组', '查看', 'del', function () { chooseVer(v); }));
+        });
+        if (!any) box.appendChild(rowOf('还没有装到任何版本', '', '—', 'off', null));
+      }
+      return;
+    }
+
+    if (state.step === 'type') {
+      t.textContent = state.ver + ' 你要做成哪种版本？';
+      box.appendChild(rowOf(bundleName(state.ver, 'opt'), '只加优化模组 · ' + OPT.length + ' 个', '选择', '', function () { state.type = 'opt'; state.step = 'confirm'; render(); }));
+      box.appendChild(rowOf(bundleName(state.ver, 'sha'), SHA.length + ' 个光影 + ' + OPT.length + ' 个优化', '选择', '', function () { state.type = 'sha'; state.step = 'confirm'; render(); }));
+      box.appendChild(rowOf('自选模组', '一个一个挑', '选择', '', function () { state.step = 'mod'; render(); }));
+      return;
+    }
+
+    if (state.step === 'confirm') {
+      var list = bundleMods(state.type);
+      t.textContent = bundleName(state.ver, state.type) + ' · 包含 ' + list.length + ' 个模组';
+      list.forEach(function (m) { box.appendChild(rowOf(m[0], m[1], '已包含', 'off', null)); });
+      var wrap = mk('div');
+      wrap.style.marginTop = '12px';
+      var b = mk('button', 'go', '装上这一套');
+      b.addEventListener('click', installBundle);
+      wrap.appendChild(b);
+      box.appendChild(wrap);
+      return;
+    }
+
+    if (state.step === 'list') {
+      t.textContent = state.ver + ' 上装了哪些模组？';
+      var have = db[state.ver] || [], bs2 = bd[state.ver] || [];
+      bs2.forEach(function (tp) {
+        box.appendChild(rowOf(bundleName(state.ver, tp), bundleMods(tp).length + ' 个模组', '卸下整套', 'del', function () { delBundle(tp); }));
+      });
+      have.forEach(function (nm) {
+        box.appendChild(rowOf(nm, '', '卸下', 'del', function () { delMod(nm); }));
+      });
+      if (!have.length && !bs2.length) box.appendChild(rowOf('这个版本还没装模组', '', '—', 'off', null));
+      return;
+    }
+
+    t.textContent = '给 ' + state.ver + ' 加什么模组？';
+    var have2 = db[state.ver] || [];
+    MODS.forEach(function (m) {
+      var has = have2.indexOf(m[0]) >= 0;
+      box.appendChild(rowOf(m[0], m[1], has ? '已添加' : '添加', has ? 'off' : '',
+        has ? null : function () { addMod(m[0]); }));
+    });
+  }
+
+  function chooseVer(v) {
+    state.ver = v;
+    if (state.mode === 'add') { state.step = 'type'; } else { state.step = 'list'; }
+    render();
+  }
+  function addMod(nm) {
+    var db = load(), arr = db[state.ver] || [];
+    if (arr.indexOf(nm) < 0) arr.push(nm);
+    db[state.ver] = arr; save(db); paint(); render(); toast('已给 ' + state.ver + ' 加上 ' + nm);
+  }
+  function delMod(nm) {
+    var db = load(), arr = (db[state.ver] || []).filter(function (x) { return x !== nm; });
+    if (arr.length) db[state.ver] = arr; else delete db[state.ver];
+    save(db); paint(); render(); toast('已从 ' + state.ver + ' 卸下 ' + nm);
+  }
+  function installBundle() {
+    var db = load(), bd = loadB(), arr = db[state.ver] || [], bs = bd[state.ver] || [];
+    bundleMods(state.type).forEach(function (m) { if (arr.indexOf(m[0]) < 0) arr.push(m[0]); });
+    if (bs.indexOf(state.type) < 0) bs.push(state.type);
+    db[state.ver] = arr; bd[state.ver] = bs;
+    save(db); saveB(bd); paint();
+    toast('已给 ' + state.ver + ' 装上 ' + bundleName(state.ver, state.type));
+    state.step = 'list'; render();
+  }
+  function delBundle(tp) {
+    var db = load(), bd = loadB();
+    var names = bundleMods(tp).map(function (m) { return m[0]; });
+    var arr = (db[state.ver] || []).filter(function (x) { return names.indexOf(x) < 0; });
+    if (arr.length) db[state.ver] = arr; else delete db[state.ver];
+    var bs = (bd[state.ver] || []).filter(function (x) { return x !== tp; });
+    if (bs.length) bd[state.ver] = bs; else delete bd[state.ver];
+    save(db); saveB(bd); paint(); render();
+    toast('已卸下 ' + bundleName(state.ver, tp));
+  }
+  window.hkcStart = function (u, label) {
+    var sp = document.getElementById('hkcSplash');
+    if (!sp || !u) { location.href = u; return; }
+    var fill = document.getElementById('spFill');
+    var vEl = document.getElementById('spVer');
+    var hint = document.getElementById('spHint');
+    var name = label || String(u).replace(/^games\//, '').replace(/\.html.*$/, '').replace(/^minecraft-/, '');
+    name = String(name).replace(/^Minecraft\s*/i, '');
+    vEl.textContent = name ? ('正在启动 Minecraft ' + name) : '';
+    hint.textContent = '正在加载客户端，请稍候…';
+    fill.style.width = '0%';
+    sp.classList.add('on');
+    var p = 0;
+    var iv = setInterval(function () {
+      p += Math.max(2.5, (86 - p) * 0.09);
+      fill.style.width = Math.min(p, 88).toFixed(1) + '%';
+    }, 60);
+    setTimeout(function () { hint.textContent = '正在载入世界…'; }, 720);
+    setTimeout(function () {
+      clearInterval(iv);
+      fill.style.width = '100%';
+      hint.textContent = '启动完成，进入游戏';
+      setTimeout(function () { location.href = u; }, 230);
+    }, 1450);
+  };
+  window.go = function (u) { window.hkcStart(u); };
+  window.openMod = function (m) {
+    state = { mode: m, step: 'ver', ver: null, type: null };
+    render();
+    document.getElementById('mask').classList.add('on');
+  };
+  window.closeMod = function () { document.getElementById('mask').classList.remove('on'); };
+  window.chooseVer = chooseVer;
+  window.backVer = function () {
+    if (state.step === 'confirm' || state.step === 'mod' || state.step === 'type' || state.step === 'list') { state.step = 'ver'; state.ver = null; state.type = null; }
+    render();
+  };
+  window.addMod = addMod;
+  window.delMod = delMod;
+  window.installBundle = installBundle;
+  window.delBundle = delBundle;
+  document.getElementById('mask').onclick = function (e) { if (e.target === this) closeMod(); };
+  paint();
+})();
+</script>
+<script>
+(function () {
+  var vid = document.getElementById('bgvid');
+  var cv = document.getElementById('bg');
+  var ctx = (cv && cv.getContext) ? cv.getContext('2d') : null;
+  var W = 0, H = 0, DPR = 1, stars = [], clouds = [], cubes = [], last = 0, started = false;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function lerpA(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rgb(c) { return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')'; }
+
+  function init() {
+    stars = []; clouds = []; cubes = [];
+    var i;
+    for (i = 0; i < 110; i++) stars.push({ x: rnd(0, W), y: rnd(0, H * 0.62), s: Math.random() < 0.25 ? 3 : 2, p: rnd(0, 6.283) });
+    for (i = 0; i < 7; i++) clouds.push({ x: rnd(-220, W), y: rnd(H * 0.06, H * 0.40), w: rnd(70, 170), h: rnd(16, 30), v: rnd(5, 13) });
+    for (i = 0; i < 8; i++) cubes.push({ x: rnd(0, W), y: rnd(H * 0.28, H), sz: rnd(13, 24), v: rnd(5, 12), o: rnd(0.10, 0.26), sw: rnd(0, 6.283) });
+  }
+
+  function resize() {
+    if (!ctx) return;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    init();
+  }
+
+  var NIGHT = [9, 13, 26], DAY = [118, 176, 232], DUSK = [222, 120, 82];
+  var GRASS_FAR = [22, 34, 30], GRASS_NEAR = [16, 24, 18];
+
+  function draw(T, dt) {
+    if (!ctx) return;
+    var phase = ((T / 150) + 0.25) % 1;
+    var dayAmt = Math.max(0, Math.min(1, Math.sin(Math.PI * phase) * 1.3));
+    var dusk = Math.max(0, 1 - Math.abs(dayAmt - 0.20) / 0.24) * 0.8;
+    var top = lerpA(NIGHT, DAY, dayAmt);
+    if (dusk > 0) top = lerpA(top, DUSK, dusk * 0.6);
+    var bot = lerpA([14, 18, 30], [176, 214, 240], dayAmt);
+    if (dusk > 0) bot = lerpA(bot, [242, 178, 120], dusk * 0.5);
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, rgb(top)); g.addColorStop(1, rgb(bot));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    var sa = Math.max(0, 1 - dayAmt * 1.6);
+    if (sa > 0.01) {
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i], tw = 0.45 + 0.55 * Math.abs(Math.sin(T * 1.6 + st.p));
+        ctx.fillStyle = 'rgba(255,255,255,' + (sa * tw * 0.9).toFixed(3) + ')';
+        ctx.fillRect(st.x | 0, st.y | 0, st.s, st.s);
+      }
+    }
+
+    var sp = phase < 0.5 ? phase / 0.5 : null;
+    if (sp !== null) {
+      var sx = W * (0.06 + 0.88 * sp), sy = H * 0.66 - Math.sin(Math.PI * sp) * H * 0.52;
+      var glow = ctx.createRadialGradient(sx, sy, 4, sx, sy, 90);
+      glow.addColorStop(0, 'rgba(255,238,150,.55)'); glow.addColorStop(1, 'rgba(255,238,150,0)');
+      ctx.fillStyle = glow; ctx.fillRect(sx - 90, sy - 90, 180, 180);
+      ctx.fillStyle = 'rgba(255,246,190,.95)';
+      ctx.fillRect((sx - 15) | 0, (sy - 15) | 0, 30, 30);
+    } else {
+      var mp = (phase - 0.5) / 0.5;
+      var mx = W * (0.06 + 0.88 * mp), my = H * 0.66 - Math.sin(Math.PI * mp) * H * 0.52;
+      var mg = ctx.createRadialGradient(mx, my, 4, mx, my, 70);
+      mg.addColorStop(0, 'rgba(210,225,255,.35)'); mg.addColorStop(1, 'rgba(210,225,255,0)');
+      ctx.fillStyle = mg; ctx.fillRect(mx - 70, my - 70, 140, 140);
+      ctx.fillStyle = 'rgba(232,240,255,.95)';
+      ctx.fillRect((mx - 12) | 0, (my - 12) | 0, 24, 24);
+    }
+
+    var ca = 0.18 + 0.42 * dayAmt;
+    for (var c = 0; c < clouds.length; c++) {
+      var cl = clouds[c];
+      if (!reduce) cl.x += cl.v * dt;
+      if (cl.x > W + cl.w) cl.x = -cl.w - 40;
+      ctx.fillStyle = 'rgba(255,255,255,' + ca.toFixed(3) + ')';
+      ctx.fillRect(cl.x | 0, cl.y | 0, cl.w, cl.h);
+      ctx.fillRect((cl.x + cl.w * 0.18) | 0, (cl.y - cl.h * 0.5) | 0, cl.w * 0.5, cl.h * 0.7);
+    }
+
+    var layers = [
+      { base: 0.17, amp: 0.045, spd: 6, sc: 150, col: GRASS_FAR },
+      { base: 0.23, amp: 0.050, spd: 11, sc: 110, col: [18, 30, 22] },
+      { base: 0.31, amp: 0.040, spd: 18, sc: 80, col: GRASS_NEAR }
+    ];
+    for (var L = 0; L < layers.length; L++) {
+      var ly = layers[L];
+      ctx.fillStyle = rgb(lerpA(ly.col, [54, 92, 46], dayAmt * 0.55));
+      var off = (T * ly.spd) % 2000;
+      for (var x = -8; x <= W + 8; x += 8) {
+        var hh = H * ly.base + Math.sin((x + off) / ly.sc) * H * ly.amp + Math.sin((x * 0.7 + off) / (ly.sc * 0.55)) * H * ly.amp * 0.4;
+        ctx.fillRect(x, Math.round(H - hh), 8, Math.ceil(hh));
+      }
+    }
+
+    for (var k = 0; k < cubes.length; k++) {
+      var cu = cubes[k];
+      if (!reduce) { cu.y -= cu.v * dt; cu.x += Math.sin(T * 0.6 + cu.sw) * 6 * dt; }
+      if (cu.y < -40) { cu.y = H + 40; cu.x = rnd(0, W); }
+      var s = cu.sz, px = cu.x | 0, py = cu.y | 0;
+      ctx.globalAlpha = cu.o;
+      ctx.fillStyle = '#6aa84f'; ctx.fillRect(px, py, s, s * 0.32);
+      ctx.fillStyle = '#7a5230'; ctx.fillRect(px, py + s * 0.32, s, s * 0.68);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(px, py + s - 2, s, 2);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  var start = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    draw((now - start) / 1000, dt);
+    requestAnimationFrame(loop);
+  }
+
+  function startCanvas() {
+    if (!ctx || started) return;
+    started = true;
+    if (vid) vid.style.display = 'none';
+    cv.style.display = 'block';
+    resize();
+    if (reduce) draw(3, 0); else requestAnimationFrame(loop);
+  }
+
+  if (vid) {
+    vid.addEventListener('error', startCanvas);
+    var p = vid.play();
+    if (p && p.catch) p.catch(function () {});
+    setTimeout(function () { if (vid.readyState < 2 && !started) startCanvas(); }, 6000);
+  } else {
+    startCanvas();
+  }
+
+  window.addEventListener('resize', function () { if (started) { resize(); if (reduce) draw(3, 0); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (vid) vid.pause(); }
+    else { if (vid && vid.style.display !== 'none') { var q = vid.play(); if (q && q.catch) q.catch(function () {}); } last = performance.now(); }
+  });
+})();
+</script>
+<script src="count.js"></script>
+<script>
+/* ===== 联机：在线人数 · 聊天室 · 带人进我的世界 ===== */
+(function () {
+  var BROKERS = ['wss://broker.emqx.io:8084/mqtt'];
+  var NS = 'hjmc';
+  var T_PRES = NS + '/presence';
+  var T_TEAM = NS + '/team';
+  var T_NOTICE = NS + '/team/notice';
+  function T_ROOM(r) { return NS + '/r/' + r; }
+
+  var VERS = [
+    ['1.8.8', 'games/minecraft-1.8.8.html', 1],
+    ['1.12.2', 'games/minecraft-1.12.2.html', 1]
+  ];
+
+  var me = {
+    id: 'u' + Math.random().toString(36).slice(2, 8),
+    nick: localStorage.getItem('mc_nick') || ('玩家' + (100 + Math.floor(Math.random() * 900))),
+    room: (localStorage.getItem('mc_room') || 'lobby').replace(/[^\w\-]/g, '').slice(0, 16) || 'lobby'
+  };
+  localStorage.setItem('mc_room', me.room);
+
+  var peers = {};            /* id -> {nick, room, ver, last} */
+  var sock = null, connected = false, tries = 0, pktId = 1;
+  var presT = null, keepT = null, pruneT = null;
+
+  function $(id) { return document.getElementById(id); }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function dec(b) { return new TextDecoder().decode(b); }
+  function varint(n) { var o = [], d; do { d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 0x80; o.push(d); } while (n > 0); return o; }
+  function sp(s) { var b = utf8(s); return [b.length >> 8, b.length & 255].concat(Array.prototype.slice.call(b)); }
+  function arr(u8) { return Array.prototype.slice.call(u8); }
+
+  function send(bytes) { if (sock && sock.readyState === 1) sock.send(new Uint8Array(bytes)); }
+
+  function status(ok, text) {
+    var d = $('mpdot'), s = $('mpstat');
+    if (d) d.className = 'dot' + (ok ? ' on' : '');
+    if (s && text) s.textContent = text;
+  }
+
+  function connect() {
+    var url = BROKERS[0];
+    try { sock = new WebSocket(url, 'mqtt'); } catch (e) { status(false, '浏览器不支持联机'); return; }
+    sock.binaryType = 'arraybuffer';
+    sock._t = Date.now();
+    sock.onopen = function () {
+      sock._t = Date.now();
+      var cid = sp('hjmc_' + me.id + '_' + Date.now().toString(36));
+      var body = [0, 4, 77, 81, 84, 84, 4, 0x02, 0, 60].concat(cid);
+      send([0x10].concat(varint(body.length)).concat(body));
+    };
+    sock.onmessage = function (ev) { onPacket(new Uint8Array(ev.data)); };
+    sock.onclose = function () {
+      connected = false; stopTimers();
+      status(false, '连接断了，正在重连…');
+      setTimeout(connect, Math.min(15000, 1200 * (++tries)));
+    };
+    sock.onerror = function () { };
+  }
+
+  var dog = null;
+  function startDog() {
+    if (dog) return;
+    dog = setInterval(function () {
+      if (connected) return;
+      if (!sock) { connect(); return; }
+      var st = sock.readyState, age = Date.now() - (sock._t || 0);
+      if (st === 3) { connect(); return; }
+      if (st === 1 && age > 8000) { try { sock.close(); } catch (e) {} return; }
+      if (st === 0 && age > 12000) { try { sock.close(); } catch (e) {} }
+    }, 4000);
+  }
+
+  function onPacket(u8) {
+    var type = u8[0] >> 4, i = 1, mult = 1, len = 0, d;
+    do { d = u8[i++]; len += (d & 127) * mult; mult *= 128; } while (d & 128);
+    var p = u8.subarray(i, i + len);
+    if (type === 2) {
+      if (p[1] === 0) { connected = true; tries = 0; onConnected(); }
+      else status(false, '大厅拒绝连接 (' + p[1] + ')');
+      return;
+    }
+    if (type === 3) {
+      var tl = (p[0] << 8) | p[1];
+      var topic = dec(p.subarray(2, 2 + tl));
+      var body = dec(p.subarray(2 + tl));
+      handle(topic, body);
+    }
+  }
+
+  function onConnected() {
+    status(true, '已连上大厅');
+    sub(T_PRES);
+    sub(T_ROOM(me.room));
+    sub(T_TEAM);
+    sub(T_NOTICE);
+    presT = setInterval(pubPresence, 4000);
+    keepT = setInterval(function () { send([0xC0, 0x00]); }, 45000);
+    pruneT = setInterval(prune, 2000);
+    pubPresence();
+    sys('已进入房间「' + me.room + '」，在这儿边聊边等朋友一起开档。');
+    paintRooms();
+  }
+
+  function stopTimers() {
+    if (presT) clearInterval(presT), presT = null;
+    if (keepT) clearInterval(keepT), keepT = null;
+    if (pruneT) clearInterval(pruneT), pruneT = null;
+  }
+
+  function sub(topic) {
+    var id = (pktId = (pktId % 60000) + 1);
+    var body = [id >> 8, id & 255].concat(sp(topic)).concat([0]);
+    send([0x82].concat(varint(body.length)).concat(body));
+  }
+
+  function unsub(topic) {
+    var id = (pktId = (pktId % 60000) + 1);
+    var body = [id >> 8, id & 255].concat(sp(topic));
+    send([0xA2].concat(varint(body.length)).concat(body));
+  }
+
+  function pub(topic, obj, retain) {
+    if (!connected) return false;
+    var body = sp(topic).concat(arr(utf8(JSON.stringify(obj))));
+    send([retain ? 0x31 : 0x30].concat(varint(body.length)).concat(body));
+    return true;
+  }
+
+  function pubPresence() {
+    var tm = 0;
+    try { tm = JSON.parse(localStorage.getItem('mc_team') || 'null') ? 1 : 0; } catch (e) {}
+    pub(T_PRES, { t: 'p', id: me.id, nick: me.nick, room: me.room, team: tm });
+  }
+
+  window.mpTeamSend = function (text) {
+    var nm = me.nick, own = 0;
+    try {
+      nm = localStorage.getItem('mc_nick') || me.nick;
+      own = localStorage.getItem('mc_owner') === '1' ? 1 : 0;
+    } catch (e) {}
+    return pub(T_TEAM, { t: 'tc', id: me.id, nick: nm, text: text, own: own });
+  };
+
+  window.mpNotice = function (text) {
+    var nm = me.nick;
+    try { nm = localStorage.getItem('mc_nick') || me.nick; } catch (e) {}
+    return pub(T_NOTICE, { t: 'n', id: me.id, nick: nm, text: text }, true);
+  };
+
+  function prune() {
+    var now = Date.now(), ch = false;
+    for (var k in peers) { if (now - peers[k].last > 13000) { delete peers[k]; ch = true; } }
+    if (ch || true) { paintRooms(); paintCount(); }
+  }
+
+  function handle(topic, text) {
+    var m;
+    try { m = JSON.parse(text); } catch (e) { return; }
+    if (!m || !m.t) return;
+    if (m.id === me.id) return;
+    if (m.t === 'p') {
+      peers[m.id] = { nick: m.nick || '玩家', room: (m.room || 'lobby'), team: m.team ? 1 : 0, last: Date.now() };
+      paintRooms(); paintCount();
+      return;
+    }
+    if (topic === T_TEAM) {
+      if (m.t === 'tc' && typeof window.onTeamMsg === 'function') window.onTeamMsg(m);
+      return;
+    }
+    if (topic === T_NOTICE) {
+      if (m.t === 'n' && typeof window.onTeamNotice === 'function') window.onTeamNotice(m);
+      return;
+    }
+    if (topic !== T_ROOM(me.room)) return;
+    if (m.t === 'c') { line(m.nick || '玩家', m.text || ''); return; }
+    if (m.t === 'i') { inviteCard(m); return; }
+  }
+
+  function paintCount() {
+    var n = 1, tn = 1;
+    for (var k in peers) { n++; if (peers[k].team) tn++; }
+    var a = $('mponline'); if (a) a.textContent = n;
+    var b = $('mplive'); if (b) b.innerHTML = '在线 <b>' + n + '</b> 人';
+    var c = $('tcnum'); if (c) c.textContent = tn;
+    var d = $('teamNum'); if (d) d.textContent = tn;
+  }
+
+  function paintRooms() {
+    var box = $('mprooms'); if (!box) return;
+    var cnt = {}; cnt[me.room] = (cnt[me.room] || 0) + 1;
+    for (var k in peers) { var r = peers[k].room; cnt[r] = (cnt[r] || 0) + 1; }
+    var names = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+    box.innerHTML = '';
+    names.forEach(function (r) {
+      var b = document.createElement('button');
+      b.className = 'roomchip' + (r === me.room ? ' cur' : '');
+      b.textContent = r + ' · ' + cnt[r] + ' 人';
+      b.onclick = function () { mpJoin(r); };
+      box.appendChild(b);
+    });
+  }
+
+  function line(who, text, cls) {
+    var box = $('chat'); if (!box) return;
+    var div = document.createElement('div');
+    div.className = 'msg' + (cls ? ' ' + cls : '');
+    if (cls === 'sys') {
+      div.textContent = text;
+    } else {
+      var w = document.createElement('span');
+      w.className = 'who'; w.textContent = who;
+      var t = document.createElement('span');
+      t.className = 'tm';
+      t.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      div.appendChild(w);
+      div.appendChild(document.createTextNode(text));
+      div.appendChild(t);
+      if (who === me.nick) div.className += ' me';
+    }
+    box.appendChild(div);
+    while (box.children.length > 120) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sys(t) { line('', t, 'sys'); }
+
+  function inviteCard(m) {
+    var box = $('chat'); if (!box) return;
+    var card = document.createElement('div');
+    card.className = 'invite';
+    var t1 = document.createElement('div');
+    t1.className = 't1';
+    t1.textContent = (m.nick || '有人') + ' 邀请你进他的 ' + (m.ver || 'Minecraft') + ' 世界';
+    var t2 = document.createElement('div');
+    t2.className = 't2';
+    t2.textContent = '地址：' + (m.addr || '（没填地址，先开档再发一次）');
+    var b1 = document.createElement('button');
+    b1.className = 'go';
+    b1.textContent = '打开 ' + (m.ver || '游戏');
+    b1.onclick = function () {
+      try { navigator.clipboard.writeText(m.addr || ''); } catch (e) {}
+      toast('地址已复制，进游戏 → 多人游戏 → 直接连接 粘贴');
+      if (window.hkcStart) { window.hkcStart(m.path, m.ver); return; }
+      location.href = m.path;
+    };
+    var b2 = document.createElement('button');
+    b2.className = 'go ghost';
+    b2.textContent = '复制地址';
+    b2.onclick = function () {
+      try { navigator.clipboard.writeText(m.addr || ''); toast('地址已复制'); } catch (e) { toast('复制失败，手动抄一下'); }
+    };
+    var st = document.createElement('div');
+    st.className = 'mptip';
+    st.textContent = '步骤：点「打开」→ 等主菜单 → 多人游戏 → 直接连接 → 粘贴地址 → 加入。两人用同一个 wss:// 地址就能进同一个世界。';
+    card.appendChild(t1); card.appendChild(t2);
+    card.appendChild(b1); card.appendChild(b2);
+    card.appendChild(st);
+    box.appendChild(card);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function toast(msg) {
+    var el = $('toast'); if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+
+  /* ---- 对外接口 ---- */
+  window.mpSend = function () {
+    var inp = $('mpmsg'); if (!inp) return;
+    var t = (inp.value || '').trim().slice(0, 200);
+    if (!t) return;
+    if (!connected) { toast('还没连上大厅，等一下再发'); return; }
+    pub(T_ROOM(me.room), { t: 'c', id: me.id, nick: me.nick, text: t });
+    line(me.nick, t, 'me');
+    inp.value = '';
+  };
+
+  window.mpJoin = function (r) {
+    r = (r || '').replace(/[^\w\-]/g, '').slice(0, 16);
+    if (!r) { toast('先写个房间号'); return; }
+    if (r === me.room) { toast('已经在这个房间了'); return; }
+    unsub(T_ROOM(me.room));
+    me.room = r;
+    localStorage.setItem('mc_room', r);
+    $('chat').innerHTML = '';
+    sub(T_ROOM(r));
+    pubPresence();
+    sys('已进入房间「' + r + '」');
+    paintRooms();
+    var inp = $('mproom'); if (inp) inp.value = r;
+  };
+
+  window.mpCreate = function () {
+    if (!connected) { toast('还没连上大厅，等一下再创建'); return; }
+    var code = 'hao' + Math.random().toString(36).slice(2, 5);
+    mpJoin(code);
+    sys('房间建好了，房号：' + code + ' —— 发给朋友，他在这页输房号就能进来聊。');
+    toast('聊天房间已创建：' + code);
+    try { navigator.clipboard.writeText(code); } catch (e) {}
+  };
+
+  window.mpLeave = function () {
+    unsub(T_ROOM(me.room));
+    me.room = 'lobby';
+    localStorage.setItem('mc_room', 'lobby');
+    $('chat').innerHTML = '';
+    sub(T_ROOM('lobby'));
+    pubPresence();
+    sys('回到大厅 lobby');
+    paintRooms();
+  };
+
+  window.mpRename = function () {
+    var n = prompt('你的名字（最多 12 个字）', me.nick);
+    if (!n) return;
+    me.nick = n.trim().slice(0, 12) || me.nick;
+    localStorage.setItem('mc_nick', me.nick);
+    var b = $('mpname'); if (b) b.textContent = '我：' + me.nick;
+    pubPresence();
+  };
+
+  window.mpOpen = function () {
+    var p = $('mppanel'), g = $('mpgate');
+    if (p) p.classList.add('on');
+    if (g) g.classList.add('hide');
+    var s = $('online'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.mpClose = function () {
+    var p = $('mppanel'), g = $('mpgate');
+    if (p) p.classList.remove('on');
+    if (g) g.classList.remove('hide');
+    toast('聊天大厅已收起');
+  };
+
+  window.mpInvite = function () {
+    var mask = $('mpmask');
+    if (mask) mask.classList.add('on');
+    renderInviteStep1();
+  };
+
+  var inviteVer = null;
+
+  function renderInviteStep1() {
+    var box = $('mpbody'); if (!box) return;
+    $('mpmtitle').textContent = '带人进我的世界 · 第一步：选版本';
+    box.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'vlist';
+    VERS.forEach(function (v) {
+      var row = document.createElement('div');
+      row.className = 'vrow';
+      var left = document.createElement('div');
+      left.className = 'vleft';
+      var nm = document.createElement('div');
+      nm.className = 'vname'; nm.textContent = 'Minecraft ' + v[0] + ' · 可联机';
+      left.appendChild(nm);
+      var btn = document.createElement('button');
+      btn.className = 'vbtn';
+      btn.textContent = '就这个';
+      btn.onclick = function () { inviteVer = v; renderInviteStep2(); };
+      row.appendChild(left); row.appendChild(btn);
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+
+  function renderInviteStep2() {
+    var box = $('mpbody'); if (!box) return;
+    $('mpmtitle').textContent = '第二步：填联机地址（' + inviteVer[0] + '）';
+    box.innerHTML = '';
+    var hint = document.createElement('div');
+    hint.className = 'mhint';
+    hint.textContent = '进游戏 → 多人游戏 → 直接连接，把两人同一个 wss:// 地址填进去；或者都进 ArchMC 那个公共服务器，谁都不用开电脑当主机。';
+    var inp = document.createElement('input');
+    inp.className = 'mpin'; inp.id = 'mpaddr';
+    inp.placeholder = 'wss://… 或 共享世界房间号';
+    inp.style.width = '100%';
+    var row = document.createElement('div');
+    row.style.marginTop = '14px';
+    var send = document.createElement('button');
+    send.className = 'go';
+    send.textContent = '发邀请到房间「' + me.room + '」';
+    send.onclick = function () {
+      var addr = (inp.value || '').trim();
+      if (!addr) { toast('地址还没填'); return; }
+      pub(T_ROOM(me.room), { t: 'i', id: me.id, nick: me.nick, ver: inviteVer[0], path: inviteVer[1], addr: addr, mp: inviteVer[2] }, true);
+      inviteCard({ nick: me.nick, ver: inviteVer[0], path: inviteVer[1], addr: addr, mp: inviteVer[2] });
+      var close = document.createElement('button');
+      close.className = 'go ghost';
+      close.textContent = '关闭';
+      close.style.marginLeft = '8px';
+      close.onclick = function () { $('mpmask').classList.remove('on'); };
+      row.appendChild(close);
+      $('mpmask').classList.remove('on');
+      toast('邀请已发到房间');
+    };
+    var back = document.createElement('button');
+    back.className = 'go ghost';
+    back.textContent = '换版本';
+    back.style.marginLeft = '8px';
+    back.onclick = function () { renderInviteStep1(); };
+    row.appendChild(send); row.appendChild(back);
+    box.appendChild(hint); box.appendChild(inp); box.appendChild(row);
+  }
+
+  /* ---- 首次渲染 ---- */
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = $('mpname'); if (b) b.textContent = '我：' + me.nick;
+    var r = $('mproom'); if (r) r.value = me.room;
+    var mask = $('mpmask');
+    if (mask) mask.onclick = function (e) { if (e.target === this) this.classList.remove('on'); };
+    sys('正在连接大厅…（第一次连上要两三秒）');
+    connect();
+    startDog();
+  });
+})();
+</script>
+<script>
+/* ===== 版本工具条：搜索 · 收藏 · 最近玩过 · 随机玩 · 加载提示 ===== */
+(function () {
+  var rows = [].slice.call(document.querySelectorAll('.list .row')).filter(function (r) {
+    var b = r.querySelector('button.go');
+    return b && /go\('/.test(b.getAttribute('onclick') || '');
+  });
+  var secs = [].slice.call(document.querySelectorAll('section'));
+  var KEY_F = 'mc_fav', KEY_R = 'mc_recent';
+  var fav = {};
+  try { (JSON.parse(localStorage.getItem(KEY_F) || '[]')).forEach(function (p) { fav[p] = 1; }); } catch (e) {}
+  var rec = [];
+  try { rec = JSON.parse(localStorage.getItem(KEY_R) || '[]') || []; } catch (e) { rec = []; }
+
+  rows.forEach(function (r) {
+    var btn = r.querySelector('button.go');
+    var m = (btn.getAttribute('onclick') || '').match(/go\('([^']+)'\)/);
+    r.dataset.path = m[1];
+    var nm = r.querySelector('.name');
+    r.dataset.name = nm ? nm.textContent.trim() : m[1];
+    var st = document.createElement('button');
+    st.className = 'star';
+    st.title = '收藏这个版本';
+    st.textContent = fav[r.dataset.path] ? '★' : '☆';
+    st.onclick = function (e) {
+      e.stopPropagation(); e.preventDefault();
+      if (fav[r.dataset.path]) delete fav[r.dataset.path]; else fav[r.dataset.path] = 1;
+      localStorage.setItem(KEY_F, JSON.stringify(Object.keys(fav)));
+      paint();
+    };
+    r.appendChild(st);
+  });
+
+  function paint() {
+    var q = (document.getElementById('vq').value || '').trim().toLowerCase();
+    var onlyFav = document.getElementById('vfav').classList.contains('on');
+    rows.forEach(function (r) {
+      var ok = !q || r.dataset.name.toLowerCase().indexOf(q) >= 0;
+      if (ok && onlyFav && !fav[r.dataset.path]) ok = false;
+      r.style.display = ok ? '' : 'none';
+      r.classList.toggle('fav', !!fav[r.dataset.path]);
+      var st = r.querySelector('.star');
+      if (st) st.textContent = fav[r.dataset.path] ? '★' : '☆';
+    });
+    secs.forEach(function (s) {
+      var list = s.querySelector('.list');
+      if (!list) return;
+      var vis = [].slice.call(list.children).some(function (c) { return c.style.display !== 'none'; });
+      s.style.display = vis ? '' : 'none';
+    });
+    paintRec();
+  }
+
+  function paintRec() {
+    var box = document.getElementById('vrec');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!rec.length) return;
+    var lab = document.createElement('span');
+    lab.textContent = '继续玩：';
+    box.appendChild(lab);
+    rec.slice(0, 4).forEach(function (x) {
+      var b = document.createElement('button');
+      b.className = 'rec';
+      b.textContent = x.n;
+      b.onclick = function () { openGame(x.p, x.n); };
+      box.appendChild(b);
+    });
+    var cl = document.createElement('button');
+    cl.className = 'rec';
+    cl.textContent = '清空';
+    cl.onclick = function () { rec = []; localStorage.setItem(KEY_R, '[]'); paintRec(); };
+    box.appendChild(cl);
+  }
+
+  function openGame(path, name) {
+    function mark() {
+      rec = rec.filter(function (x) { return x.p !== path; });
+      rec.unshift({ p: path, n: name });
+      rec = rec.slice(0, 6);
+      try { localStorage.setItem(KEY_R, JSON.stringify(rec)); } catch (e) {}
+    }
+    function launch() {
+      mark();
+      if (window.hkcStart) { window.hkcStart(path, name); return; }
+      var ld = document.getElementById('load');
+      var tx = document.getElementById('loadtxt');
+      if (tx) tx.textContent = '正在加载 ' + name + ' …';
+      if (ld) ld.classList.add('on');
+      setTimeout(function () { location.href = path; }, 280);
+    }
+    /* 传到网上的站：还没上传的客户端会 404，先探一下再决定，本机打开照旧 */
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      fetch(path, { method: 'HEAD' }).then(function (r) {
+        if (r && r.ok) { launch(); return; }
+        var el = document.getElementById('toast');
+        if (!el) { return; }
+        el.textContent = '「' + name + '」这个客户端还没传到网上，本地打开才玩得了';
+        el.classList.add('on');
+        clearTimeout(el._tg);
+        el._tg = setTimeout(function () { el.classList.remove('on'); }, 3400);
+      }).catch(function () { launch(); });
+      return;
+    }
+    launch();
+  }
+  window.openGame = openGame;
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button.go') : null;
+    if (!b) return;
+    var m = (b.getAttribute('onclick') || '').match(/go\('([^']+)'\)/);
+    if (!m) return;
+    e.preventDefault(); e.stopPropagation();
+    var r = b.closest('.row');
+    openGame(m[1], r ? r.dataset.name : m[1].split('/').pop());
+  }, true);
+
+  var vq = document.getElementById('vq');
+  vq.addEventListener('input', paint);
+  document.getElementById('vfav').onclick = function () { this.classList.toggle('on'); paint(); };
+  document.getElementById('vtop').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  document.getElementById('vrand').onclick = function () {
+    var pool = rows.filter(function (r) { return r.style.display !== 'none'; });
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) openGame(pick.dataset.path, pick.dataset.name);
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== vq) { e.preventDefault(); vq.focus(); }
+  });
+  paint();
+})();
+</script>
+<script>
+/* ===== 账号独占锁：同一个名字 / 同一个邮箱，同一时间只允许一台设备在用 =====
+   本机规则绝对可靠；跨设备靠公共 MQTT 的探测 + 心跳（尽力而为，没网时降级为本机规则）。
+   占用方每 9 秒发一次心跳，并且随时应答别人的「有人在吗」探测。 */
+(function () {
+  var CID = '';
+  try { CID = localStorage.getItem('mc_cid') || ''; } catch (e) {}
+  if (!CID) {
+    CID = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    try { localStorage.setItem('mc_cid', CID); } catch (e) {}
+  }
+  var TTL = 6000;    /* 心跳多旧就不再算「在线」（探测应答应答是主判据） */
+  var BEAT = 9000;
+  var held = {};
+
+  function b64u(s) {
+    try { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+    catch (e) { return 'x' + Date.now().toString(36); }
+  }
+  function topicOf(kind, key) { return 'hjmc/online/' + kind + '/' + b64u(String(key).trim().toLowerCase()); }
+  function send(t, o) {
+    try { window.MCCount && MCCount.pub(t, JSON.stringify(o)); } catch (e) {}
+  }
+  function beat(t) { send(t, { c: CID, k: 'here', t: Date.now() }); }
+  function bye(t) { send(t, { c: CID, k: 'bye', t: Date.now() }); }
+
+  function claim(kind, key) {
+    var t = topicOf(kind, key);
+    if (held[t]) { beat(t); return Promise.resolve(true); }
+    if (!window.MCCount || typeof MCCount.whenReady !== 'function') return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var others = {}, done = false;
+      MCCount.on(t, function (body) {
+        var o = null;
+        try { o = JSON.parse(body); } catch (e) { return; }
+        if (!o || !o.c || o.c === CID) return;
+        if (o.k === 'probe') { if (held[t]) beat(t); return; }
+        if (o.k === 'bye') { delete others[o.c]; return; }
+        others[o.c] = o.t || Date.now();
+      });
+      MCCount.sub(t);
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (ok) held[t] = setInterval(function () { beat(t); }, BEAT);
+        resolve(ok);
+      }
+      MCCount.whenReady(function () {
+        beat(t);
+        send(t, { c: CID, k: 'probe', t: Date.now() });
+        setTimeout(function () {
+          var now = Date.now(), busy = false;
+          for (var k in others) { if (now - others[k] < TTL) { busy = true; break; } }
+          finish(!busy);
+        }, 1700);
+      }, 6000);
+      /* 公共通道连不上：别把人卡在门外，按本机规则放行 */
+      setTimeout(function () { finish(true); }, 8000);
+    });
+  }
+
+  function release(kind, key) {
+    var t = topicOf(kind, key);
+    if (held[t]) { clearInterval(held[t]); delete held[t]; }
+    bye(t);
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(el._t3);
+    el._t3 = setTimeout(function () { el.classList.remove('on'); }, 3200);
+  }
+
+  window.addEventListener('pagehide', function () {
+    for (var t in held) bye(t);
+  });
+
+  window.HKCLock = { cid: CID, claim: claim, release: release, toast: toast };
+
+  /* 打开页面时把本机还登录着的名字 / 邮箱续上占用；如果已被别的设备抢走，这台自动退出 */
+  setTimeout(function () {
+    var n = '', m = '';
+    try { n = localStorage.getItem('mc_acct') || ''; m = localStorage.getItem('mc_ms') || ''; } catch (e) {}
+    if (n) {
+      claim('n', n).then(function (ok) {
+        if (ok) return;
+        try { localStorage.removeItem('mc_acct'); } catch (e) {}
+        try { window.accRefresh && window.accRefresh(); } catch (e) {}
+        toast('名字 ' + n + ' 刚在另一台设备登录，这台已自动退出');
+      });
+    }
+    if (m) claim('m', m);
+  }, 1300);
+})();
+</script>
+<script>
+/* ===== 右上角：招人 + 团队群 ===== */
+(function () {
+  var KEY = 'mc_team';
+  var me = null;
+  try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { me = null; }
+
+  var ava = document.getElementById('teamAva');
+  var btn = document.getElementById('teamBtn');
+  var mask = document.getElementById('teamMask');
+  var chat = document.getElementById('teamChat');
+  var log = document.getElementById('tclog');
+
+  function tip(t) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t2);
+    el._t2 = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  function line(who, text, isSys, isOwner) {
+    if (!log) return;
+    var d = document.createElement('div');
+    if (isSys) {
+      d.className = 'sys'; d.textContent = text;
+    } else {
+      d.className = 'm' + (me && who === me.name ? ' me' : '');
+      var w = document.createElement('span');
+      w.className = 'w'; w.textContent = who;
+      d.appendChild(w);
+      if (isOwner) {
+        var og = document.createElement('span');
+        og.textContent = '群主';
+        og.style.cssText = 'color:#231a04;background:linear-gradient(180deg,#ffd166,#e0a92a);border-radius:4px;font-size:10.5px;padding:0 4px;margin-right:5px;font-weight:700';
+        d.appendChild(og);
+      }
+      d.appendChild(document.createTextNode(text));
+    }
+    log.appendChild(d);
+    while (log.children.length > 120) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function refresh() {
+    var joined = !!(me && me.name);
+    btn.classList.toggle('on', joined);
+    if (!joined) chat.classList.remove('on');
+    paintMs();
+  }
+
+  /* ---- 微软账户：群主的号登录即变群主 ---- */
+  var OWNER_MAIL = '18256641861@163.com';
+
+  function paintMs() {
+    var mb = document.getElementById('msBtn');
+    if (!mb) return;
+    var acc = '';
+    try { acc = localStorage.getItem('mc_ms') || ''; } catch (e) {}
+    if (isOwner()) {
+      mb.className = 'go';
+      mb.style.cssText = 'font-size:11px;padding:5px 10px;background:linear-gradient(180deg,#ffd166,#e0a92a);border-color:#7a5a12;color:#231a04';
+      mb.textContent = '群主 · ' + (acc || OWNER_MAIL);
+      mb.title = '群主：' + (acc || OWNER_MAIL);
+    } else if (acc) {
+      mb.className = 'go ghost';
+      mb.style.cssText = 'font-size:11px;padding:5px 10px';
+      mb.textContent = '已登录 ' + acc;
+    } else {
+      mb.className = 'go ghost';
+      mb.style.cssText = 'font-size:11px;padding:5px 10px';
+      mb.textContent = '邮箱登录';
+    }
+    var nb = document.getElementById('tnoticeBtn');
+    if (nb) nb.style.display = isOwner() ? 'inline-block' : 'none';
+    var bd = document.getElementById('tcbadge');
+    if (bd) bd.style.display = isOwner() ? 'inline' : 'none';
+  }
+
+  document.getElementById('msBtn').onclick = function () {
+    var acc = '';
+    try { acc = localStorage.getItem('mc_ms') || ''; } catch (e) {}
+    document.getElementById('msMail').value = acc;
+    document.getElementById('mjPub').value = MAILJS.pub || '';
+    document.getElementById('mjSvc').value = MAILJS.svc || '';
+    document.getElementById('mjTpl').value = MAILJS.tpl || '';
+    document.getElementById('msOut').style.display = acc ? 'inline-block' : 'none';
+    paintQuota();
+    var cidIn = document.getElementById('msCid');
+    if (cidIn) cidIn.value = MS_CLIENT_ID || '';
+    var rd = document.getElementById('msRedir');
+    if (rd) rd.textContent = location.protocol === 'file:' ? '现在用 file:// 打开，用不了微软登录；双击文件夹里的「一键开服.cmd」再访问 http://localhost:8080/index.html' : redirectUri();
+    var real = document.getElementById('msReal');
+    if (real) real.style.display = (MS_CLIENT_ID && location.protocol !== 'file:') ? 'inline-block' : 'none';
+    var stt = document.getElementById('msState');
+    if (stt) {
+      var hasMail = !!(MAILJS.pub && MAILJS.svc && MAILJS.tpl);
+      var canMs = !!(MS_CLIENT_ID && location.protocol !== 'file:');
+      if (canMs) stt.textContent = '点上面那个绿色大按钮，会跳到微软官方页面登录，登录完自己跳回来，微软那边已经证明邮箱归你，不需要验证码。';
+      else if (!MS_CLIENT_ID && location.protocol === 'file:') stt.textContent = '填邮箱 → 点「发送验证码」→ 把收到的 6 位数字填回来，就能登录，任何邮箱都行。';
+      else if (!MS_CLIENT_ID) stt.textContent = '填邮箱 → 点「发送验证码」→ 填回验证码即可登录，任何邮箱都通用。';
+      else if (!hasMail) stt.textContent = '两条都能用：邮箱验证码，或微软官方账号验证。';
+      else stt.textContent = '两条都能用：邮箱验证码（任何邮箱），或点绿色按钮走微软官方账号。验证过才算登录成功。';
+    }
+    document.getElementById('msMask').classList.add('on');
+  };
+
+  /* ---- 真·微软账户登录（OAuth2 授权码 + PKCE，无需服务器密钥） ----
+     去 Azure 门户免费注册一个应用，把「应用程序(客户端)ID」填到页面上的「微软登录配置」里即可（存本地，不用改代码）。
+     重定向 URI 必须填成本页面的完整地址（http/https，file:// 不支持）。 */
+  var MS_CLIENT_ID = '';
+  (function () {
+    try {
+      var c = JSON.parse(localStorage.getItem('mc_mscfg') || 'null');
+      if (c && c.cid) MS_CLIENT_ID = String(c.cid).trim();
+    } catch (e) {}
+  })();
+  var MS_AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize';
+  var MS_TOKEN = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token';
+  var MS_SCOPE = 'openid profile email';
+
+  function redirectUri() { return location.origin + location.pathname; }
+  function b64url(buf) {
+    var s = btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+    return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function randStr(n) {
+    var a = new Uint8Array(n), c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', o = '';
+    crypto.getRandomValues(a);
+    for (var i = 0; i < n; i++) o += c[a[i] % c.length];
+    return o;
+  }
+
+  function msLogin() {
+    if (!MS_CLIENT_ID) { tip('还没填 Azure 应用 ID，展开「微软登录配置」粘进去保存'); return; }
+    if (location.protocol === 'file:') { tip('微软登录不支持 file://，双击「一键开服.cmd」后用 http://localhost:8080/index.html 打开'); return; }
+    var ver = randStr(64), stt = randStr(16);
+    try { sessionStorage.setItem('ms_ver', ver); sessionStorage.setItem('ms_state', stt); } catch (e) {}
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function (d) {
+      var authUrl = MS_AUTH + '?client_id=' + encodeURIComponent(MS_CLIENT_ID) +
+        '&response_type=code&response_mode=query' +
+        '&redirect_uri=' + encodeURIComponent(redirectUri()) +
+        '&scope=' + encodeURIComponent(MS_SCOPE) +
+        '&prompt=select_account' +
+        '&state=' + stt +
+        '&code_challenge=' + b64url(d) + '&code_challenge_method=S256';
+      window.__msAuthUrl = authUrl;
+      location.href = authUrl;
+    }).catch(function () { tip('这个浏览器不支持加密接口，用 Edge 或 Chrome'); });
+  }
+
+  function msHandleCallback() {
+    var q = new URLSearchParams(location.search);
+    var code = q.get('code'), stt = q.get('state');
+    var err = q.get('error_description') || q.get('error');
+    if (!code && !err) return false;
+    try { history.replaceState({}, '', location.pathname); } catch (e) {}
+    if (err) { tip('微软登录没成功：' + err); return true; }
+    var want = '';
+    try { want = sessionStorage.getItem('ms_state') || ''; } catch (e) {}
+    if (stt !== want) { tip('登录状态对不上，再点一次'); return true; }
+    var ver = '';
+    try { ver = sessionStorage.getItem('ms_ver') || ''; } catch (e) {}
+    var body = new URLSearchParams();
+    body.set('client_id', MS_CLIENT_ID);
+    body.set('grant_type', 'authorization_code');
+    body.set('code', code);
+    body.set('redirect_uri', redirectUri());
+    body.set('code_verifier', ver);
+    body.set('scope', MS_SCOPE);
+    fetch(MS_TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) { tip('换令牌失败：' + (d.error_description || d.error)); return; }
+        var p = {};
+        try {
+          var raw = d.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          p = JSON.parse(decodeURIComponent(atob(raw).split('').map(function (c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+          }).join('')));
+        } catch (e) { p = {}; }
+        var mail = (p.email || p.preferred_username || p.upn || '').toLowerCase();
+        if (!mail) { tip('没读到邮箱，检查 Azure 里 email 权限'); return; }
+        finishLogin(mail, '微软官方登录');
+      })
+      .catch(function () { tip('网络问题，换令牌失败'); });
+    return true;
+  }
+
+  function finishLogin(mail, how) {
+    /* 邮箱独占：一个邮箱同一时间只能一台设备在线 */
+    var had = '';
+    try { had = (localStorage.getItem('mc_ms') || '').toLowerCase(); } catch (e) {}
+    if (had && had !== mail) { tip('现在登录的是 ' + had + '，先在「邮箱登录」里点退出登录才能换号'); return; }
+    function doIt() {
+      try { localStorage.setItem('mc_ms', mail); localStorage.setItem('mc_ms_v', '1'); } catch (e) {}
+      if (window.MCCount) MCCount.publishLogin();
+      var owner = mail === OWNER_MAIL;
+      try { localStorage.setItem('mc_owner', owner ? '1' : '0'); } catch (e) {}
+      document.getElementById('msMask').classList.remove('on');
+      if (owner) {
+        if (!(me && me.name)) {
+          me = { name: 'HAO_JIAXIANG', phone: '—', skill: '站长 / 群主', birth: '', at: Date.now(), owner: 1 };
+          try { localStorage.setItem('mc_team', JSON.stringify(me)); localStorage.setItem('mc_nick', 'HAO_JIAXIANG'); } catch (e) {}
+        }
+        var nb = document.getElementById('mpname'); if (nb) nb.textContent = '我：' + me.name;
+        refresh();
+        window.teamOpenChat();
+        line('', '群主已登录（' + (how || '') + '），你现在是团队群群主，可以发公告。', 1);
+        tip('欢迎群主 HAO_JIAXIANG');
+      } else {
+        refresh();
+        tip((how || '') + '成功：' + mail);
+      }
+    }
+    if (window.HKCLock) {
+      HKCLock.claim('m', mail).then(function (ok) {
+        if (!ok) { tip('这个邮箱正在另一台设备上登录，等那边点「退出登录」后再来'); return; }
+        doIt();
+      });
+    } else { doIt(); }
+  }
+
+  /* ---- 邮箱验证码（让「填的邮箱」真的归你）：用 EmailJS 免服务器发信 ----
+     去 emailjs.com 免费注册 → 建一个 Service、一个 Template（模板里放 {{to_email}} 和 {{code}}）
+     → 把三个值填到下面，填好之后手动填邮箱就必须输验证码才能登录。 */
+  var MAILJS = { pub: 'QEng1QQ0tj9FuTg1m', svc: 'service_njrkj5l', tpl: 'template_rswuuic' };
+  function loadMailCfg() {
+    try {
+      var mjCfg = JSON.parse(localStorage.getItem('mc_mailjs') || 'null');
+      if (mjCfg) { MAILJS.pub = mjCfg.pub || ''; MAILJS.svc = mjCfg.svc || ''; MAILJS.tpl = mjCfg.tpl || ''; }
+    } catch (e) {}
+  }
+  loadMailCfg();
+  var vCode = { mail: '', code: '', exp: 0 };
+  var cdTimer = null, cdLeft = 0;
+
+  function paintCd() {
+    var b = document.getElementById('msSendCode');
+    if (!b) return;
+    if (cdLeft > 0) {
+      b.disabled = true; b.style.opacity = '.55';
+      b.textContent = '重新发送 (' + cdLeft + 's)';
+    } else {
+      b.disabled = false; b.style.opacity = '1';
+      b.textContent = '发送验证码';
+    }
+  }
+  function startCd(n) {
+    cdLeft = n; paintCd();
+    clearInterval(cdTimer);
+    cdTimer = setInterval(function () {
+      cdLeft--;
+      if (cdLeft <= 0) { cdLeft = 0; clearInterval(cdTimer); }
+      paintCd();
+    }, 1000);
+  }
+
+  function paintQuota() {
+    var q = document.getElementById('msQuota');
+    if (!q) return;
+    var used = (window.MCCount && MCCount.sentInfo()) ? 1 : 0;
+    q.textContent = '本机本月验证码额度：' + used + '/1';
+    q.style.color = used ? '#ff8a80' : '#ffd166';
+  }
+  function paintMonthN(n) {
+    var el = document.getElementById('msMonthN');
+    if (el) el.textContent = (n === undefined || n === null || n === '') ? '—' : n;
+  }
+  if (window.MCCount) {
+    MCCount.start();
+    MCCount.onChange(function (n) { paintMonthN(n); });
+  }
+
+  function sendCode() {
+    loadMailCfg();
+    var mail = document.getElementById('msMail').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { tip('邮箱写得不对'); return; }
+    if (window.MCCount && MCCount.sentInfo()) {
+      tip('这台设备这个月已经发过 1 次验证码了（帮站长省额度），下个月再发；急着登录可以点绿色「改用微软官方账号验证」');
+      return;
+    }
+    if (cdLeft > 0) { tip('等 ' + cdLeft + ' 秒再发'); return; }
+    if (!MAILJS.pub || !MAILJS.svc || !MAILJS.tpl) {
+      tip('发信服务还没接线：展开下面「发信配置」把 EmailJS 三个值填上，就能用验证码登录');
+      return;
+    }
+    var code = String(Math.floor(100000 + Math.random() * 900000));
+    vCode = { mail: mail, code: code, exp: Date.now() + 5 * 60 * 1000 };
+    var logo = '';
+    try {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        logo = new URL('hkc-team.png', location.href).href;
+      }
+    } catch (e) {}
+    startCd(60);
+    fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: MAILJS.svc,
+        template_id: MAILJS.tpl,
+        user_id: MAILJS.pub,
+        template_params: {
+          to_email: mail, email: mail, reply_to: mail,
+          code: code, passcode: code, code_value: code,
+          message: 'HKC 向您发送验证码：' + code + '，请填写到网站上（5 分钟内有效）',
+          title: 'HKC 向您发送验证码',
+          logo: logo, site: 'HKC Minecraft 站',
+          time: new Date().toLocaleString('zh-CN')
+        }
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('bad');
+      if (window.MCCount) { MCCount.markSent(mail); paintQuota(); }
+      tip('验证码已发到 ' + mail + '，5 分钟内有效（这台设备本月就这一次）');
+    }).catch(function () {
+      cdLeft = 0; paintCd();
+      tip('发信失败，检查 EmailJS 三个值和模板变量');
+    });
+  }
+
+  document.getElementById('msSendCode').onclick = sendCode;
+
+  document.getElementById('mjSave').onclick = function () {
+    var pub = document.getElementById('mjPub').value.trim();
+    var svc = document.getElementById('mjSvc').value.trim();
+    var tpl = document.getElementById('mjTpl').value.trim();
+    if (!pub || !svc || !tpl) { tip('三个值都要填'); return; }
+    MAILJS.pub = pub; MAILJS.svc = svc; MAILJS.tpl = tpl;
+    try { localStorage.setItem('mc_mailjs', JSON.stringify(MAILJS)); } catch (e) {}
+    tip('发信配置已保存，可以点“发送验证码”了');
+  };
+
+  document.getElementById('msOk').onclick = function () {
+    var mail = document.getElementById('msMail').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { tip('邮箱写得不对'); return; }
+    var c = document.getElementById('msCode').value.trim();
+    if (!c) { tip('先点「发送验证码」，把邮件里的 6 位数填进来'); return; }
+    if (vCode.mail !== mail || vCode.code !== c) { tip('验证码不对'); return; }
+    if (Date.now() > vCode.exp) { tip('验证码过期了，重新发一次'); return; }
+    vCode = { mail: '', code: '', exp: 0 };
+    finishLogin(mail, '邮箱验证码');
+  };
+
+  document.getElementById('msReal').onclick = msLogin;
+
+  document.getElementById('msCidSave').onclick = function () {
+    var cid = document.getElementById('msCid').value.trim();
+    if (!cid) { tip('把 Azure 应用(客户端)ID 粘进来'); return; }
+    MS_CLIENT_ID = cid;
+    try { localStorage.setItem('mc_mscfg', JSON.stringify({ cid: cid })); } catch (e) {}
+    var real = document.getElementById('msReal');
+    if (real && location.protocol !== 'file:') real.style.display = 'inline-block';
+    tip('微软配置已保存，以后点那个绿色大按钮就是微软官方登录');
+  };
+
+  document.getElementById('msCidCopy').onclick = function () {
+    var t = document.getElementById('msRedir').textContent || '';
+    function ok() { tip('重定向地址已复制，粘到 Azure 的重定向 URI 里'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(ok, function () { tip('复制失败，手动抄：' + t); });
+    } else { tip('复制失败，手动抄：' + t); }
+  };
+
+  document.getElementById('msOut').onclick = function () {
+    var had = '';
+    try { had = localStorage.getItem('mc_ms') || ''; } catch (e) {}
+    try { localStorage.removeItem('mc_ms'); localStorage.removeItem('mc_ms_v'); localStorage.setItem('mc_owner', '0'); } catch (e) {}
+    if (had && window.HKCLock) HKCLock.release('m', had);
+    document.getElementById('msMask').classList.remove('on');
+    paintMs();
+    tip('已退出登录，这个邮箱现在别的设备能登录了');
+  };
+
+  document.getElementById('tnoticeBtn').onclick = function () {
+    if (!isOwner()) return;
+    var t = prompt('群公告（所有队员都能看到）', '');
+    if (!t) return;
+    t = t.trim().slice(0, 120);
+    if (!t) return;
+    if (window.mpNotice) window.mpNotice(t);
+    window.onTeamNotice({ nick: me.name, text: t });
+    tip('公告已发出');
+  };
+
+  function openForm() {
+    var joined = !!(me && me.name);
+    document.getElementById('teamTitle').textContent = joined ? '我的团队资料' : '加入团队';
+    document.getElementById('teamSub').textContent = joined
+      ? '资料随时能改，改完点保存。'
+      : '名字、联系电话、擅长编程类型、出生日期，四项填好就算进团队。';
+    document.getElementById('tfName').value = joined ? me.name : '';
+    document.getElementById('tfPhone').value = joined ? (me.phone || '') : '';
+    document.getElementById('tfSkill').value = joined ? (me.skill || '') : '';
+    document.getElementById('tfBirth').value = joined ? (me.birth || '') : '';
+    document.getElementById('tfOk').textContent = joined ? '保存资料' : '填好了，进入团队';
+    document.getElementById('tfQuit').style.display = joined ? 'inline-block' : 'none';
+    mask.classList.add('on');
+  }
+
+  window.teamClose = function () { mask.classList.remove('on'); };
+
+  window.teamOpenChat = function () {
+    if (!(me && me.name)) return;
+    chat.classList.add('on');
+    if (!log.children.length) {
+      line('', '团队群已打开，和队友说的话这里都能看到。', 1);
+    }
+    setTimeout(function () { var i = document.getElementById('tcmsg'); if (i) i.focus(); }, 60);
+  };
+
+  window.teamCloseChat = function () { chat.classList.remove('on'); };
+
+  window.teamSend = function () {
+    var inp = document.getElementById('tcmsg');
+    if (!inp) return;
+    var t = (inp.value || '').trim().slice(0, 200);
+    if (!t) return;
+    if (!window.mpTeamSend) { line('', '还没连上团队群，等两三秒再发。', 1); return; }
+    if (window.mpTeamSend(t) === false) { line('', '还没连上团队群，等两三秒再发。', 1); return; }
+    line(me.name, t, false, isOwner());
+    inp.value = '';
+  };
+
+  function isOwner() {
+    try { return localStorage.getItem('mc_owner') === '1'; } catch (e) { return false; }
+  }
+
+  window.onTeamMsg = function (m) {
+    if (!(me && me.name)) return;
+    if (!chat.classList.contains('on')) btn.classList.add('on');
+    line(m.nick || '队友', m.text || '', false, !!m.own);
+  };
+
+  window.onTeamNotice = function (m) {
+    var bar = document.getElementById('tnotice');
+    if (!bar) return;
+    bar.style.display = 'block';
+    bar.textContent = '群公告（' + (m.nick || '群主') + '）：' + (m.text || '');
+  };
+
+  document.getElementById('tfOk').onclick = function () {
+    var name = document.getElementById('tfName').value.trim();
+    var phone = document.getElementById('tfPhone').value.trim();
+    var skill = document.getElementById('tfSkill').value.trim();
+    var birth = document.getElementById('tfBirth').value;
+    if (!name) { tip('先写名字'); return; }
+    if (!/^[\d\-\+\s]{6,20}$/.test(phone)) { tip('联系电话填手机号'); return; }
+    if (!skill) { tip('写一下擅长什么编程'); return; }
+    if (!birth) { tip('选一下出生日期'); return; }
+    var first = !(me && me.name);
+    me = { name: name, phone: phone, skill: skill, birth: birth, at: (me && me.at) || Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(me)); localStorage.setItem('mc_nick', name); } catch (e) {}
+    var nb = document.getElementById('mpname'); if (nb) nb.textContent = '我：' + name;
+    mask.classList.remove('on');
+    refresh();
+    if (first) {
+      tip('已加入团队，右上角出现团队群');
+      window.teamOpenChat();
+      line('', '欢迎 ' + name + ' 加入团队！擅长 ' + skill + '。', 1);
+      try { window.mpTeamSend && window.mpTeamSend('我加入团队了：' + name + ' · 擅长 ' + skill); } catch (e) {}
+    } else {
+      tip('资料已保存');
+    }
+  };
+
+  document.getElementById('tfQuit').onclick = function () {
+    if (!confirm('确定退出团队？退出后团队群会消失。')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    me = null;
+    mask.classList.remove('on');
+    log.innerHTML = '';
+    refresh();
+    tip('已退出团队');
+  };
+
+  ava.onclick = function () { openForm(); };
+  mask.onclick = function (e) { if (e.target === this) mask.classList.remove('on'); };
+
+  /* ---- 指定名字登录后自动进 HKC 团队：wu / ku / ch（大小写都行，wu01、ch_2 这种也算） ---- */
+  var AUTO_RE = /^(wu|ku|ch)[-_0-9]*$/;
+  window.hkcAutoJoin = function (name) {
+    if (!name) return false;
+    if (me && me.name) return true;
+    var low = String(name).trim().toLowerCase();
+    if (!AUTO_RE.test(low)) return false;
+    me = { name: name, phone: '', skill: 'HKC 团队', birth: '', at: Date.now(), auto: 1 };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(me));
+      localStorage.setItem('mc_nick', name);
+    } catch (e) {}
+    try { refresh(); } catch (e) {}
+    setTimeout(function () {
+      try { window.teamOpenChat && window.teamOpenChat(); } catch (e) {}
+      try { window.mpTeamSend && window.mpTeamSend('我加入团队了：' + name); } catch (e) {}
+    }, 800);
+    try { tip('已自动加入 HKC 团队：' + name); } catch (e) {}
+    return true;
+  };
+
+  try { msHandleCallback(); } catch (e) {}
+  refresh();
+
+  /* 从团队启动页 team.html 过来：?team=1 直接弹报名表 / 打开团队群 */
+  try {
+    if (/[?&]team=1/.test(location.search)) {
+      if (me && me.name) { setTimeout(function () { try { teamOpenChat(); } catch (e) {} }, 400); }
+      else { setTimeout(function () { openForm(); }, 400); }
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- ===== HKC 专属启动器 ===== -->
+<div id="hkcSplash">
+  <img class="sp-logo" src="hkc-team.png" alt="HKC">
+  <div class="sp-t">HKC 正在启动您的游戏</div>
+  <div class="sp-v" id="spVer"></div>
+  <div class="sp-bar"><i id="spFill"></i></div>
+  <div class="sp-h" id="spHint">正在加载客户端，请稍候…</div>
+  <div class="sp-foot">HKC TEAM · HAO_JIAXIANG</div>
+</div>
+<script>
+/* 基岩版：从网页尝试拉起本机已安装的 Bedrock（minecraft:// 协议），没装则跳微软商店 */
+function bedrockLaunch() {
+  var t = document.createElement('div');
+  t.textContent = '正在尝试拉起本机基岩版…';
+  t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99999;' +
+    'background:#12301c;color:#c8f0a0;border:2px solid #4d7a2e;border-radius:4px;padding:10px 18px;' +
+    'font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.55)';
+  document.body.appendChild(t);
+  var left = false;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; });
+  var f = document.createElement('iframe');
+  f.style.display = 'none'; f.src = 'minecraft://';
+  document.body.appendChild(f);
+  setTimeout(function () {
+    try { document.body.removeChild(f); } catch (e) {}
+    if (left) { t.textContent = '已交给本机基岩版客户端'; setTimeout(function () { t.remove(); }, 1500); return; }
+    t.textContent = '这台机器没装基岩版 → 正在打开微软商店安装页…';
+    var storeUrl = (window.MC_BEDROCK_STORE === undefined)
+      ? 'ms-windows-store://pdp/?productid=9NBLGGH2JHXJ' : window.MC_BEDROCK_STORE;
+    setTimeout(function () { if (storeUrl) { try { window.location.href = storeUrl; } catch (e) {} } }, 700);
+    setTimeout(function () {
+      t.innerHTML = '商店没弹出来？网页版安装页：' +
+        '<a href="https://apps.microsoft.com/detail/9NBLGGH2JHXJ" target="_blank" rel="noopener" style="color:#8fd3ff">点这里</a>';
+    }, 2600);
+    setTimeout(function () { t.remove(); }, 12000);
+  }, 1600);
+}
+</script>
+
+<!-- 联机中继地址：本地记住，进游戏直接粘贴 -->
+<script>
+(function () {
+  var KEY = 'mc_relay';
+  function field() { return document.getElementById('mprelay'); }
+  function say(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('on'); }, 1800);
+  }
+  function load() { var f = field(); if (!f) return; try { f.value = localStorage.getItem(KEY) || ''; } catch (e) {} }
+  window.mpSaveRelay = function () {
+    var f = field(); if (!f) return;
+    var v = (f.value || '').trim();
+    try {
+      if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY);
+    } catch (e) {}
+    say(v ? '中继地址已保存' : '中继地址已清空');
+  };
+  window.mpCopyRelay = function () {
+    var f = field(); if (!f) return;
+    var v = (f.value || '').trim();
+    if (!v) { say('先填一个 wss:// 地址'); return; }
+    try {
+      navigator.clipboard.writeText(v);
+      say('中继地址已复制');
+    } catch (e) { say('复制失败，手动抄一下'); }
+  };
+  window.mpPickRelay = function (addr) {
+    var f = field(); if (!f) return;
+    f.value = addr;
+    try { localStorage.setItem(KEY, addr); } catch (e) {}
+    try { navigator.clipboard.writeText(addr); } catch (e) {}
+    say('已填入并复制：' + addr);
+  };
+  window.mpPickServer = function (addr) {
+    try { navigator.clipboard.writeText(addr); } catch (e) {}
+    say('已复制：' + addr + ' → 多人游戏 → 直接连接 → 粘贴');
+  };
+  window.lbJoin = function (ver, addr, label) {
+    var u = 'games/join-' + ver + '.html?s=' + encodeURIComponent(addr);
+    if (window.hkcStart) { window.hkcStart(u, label); }
+    else { location.href = u; }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+})();
+</script>
+
+<!-- 热门服务器榜 / PvP 服务器榜：收起 · 展开（记住上次状态） -->
+<script>
+(function () {
+  function bind(cfg) {
+    function getBody() { return document.getElementById(cfg.body); }
+    function getBtn() { return document.getElementById(cfg.btn); }
+    function apply(collapsed) {
+      var b = getBody(), t = getBtn();
+      if (!b || !t) return;
+      b.classList.toggle('hide', collapsed);
+      t.textContent = collapsed ? '展开榜单' : '收起榜单';
+      t.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+    function remember(collapsed) { try { localStorage.setItem(cfg.key, collapsed ? '1' : '0'); } catch (e) {} }
+    function toggle() {
+      var b = getBody();
+      if (!b) return;
+      var collapsed = !b.classList.contains('hide');
+      apply(collapsed);
+      remember(collapsed);
+    }
+    function gotoSelf() {
+      apply(false);
+      remember(false);
+      var s = document.getElementById(cfg.section);
+      if (s) s.scrollIntoView({ behavior: 'smooth' });
+    }
+    var init = false;
+    try { init = localStorage.getItem(cfg.key) === '1'; } catch (e) {}
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { apply(init); });
+    else apply(init);
+    return { toggle: toggle, gotoSelf: gotoSelf };
+  }
+  var lb = bind({ body: 'lbbody', btn: 'lbtoggle', key: 'mc_lb_collapsed', section: 'servers' });
+  window.lbToggle = lb.toggle;
+  window.lbGoto = lb.gotoSelf;
+  var pvp = bind({ body: 'pvpbody', btn: 'pvptoggle', key: 'mc_pvp_collapsed', section: 'pvpservers' });
+  window.pvpToggle = pvp.toggle;
+  window.pvpGoto = pvp.gotoSelf;
+  var bw = bind({ body: 'bwbody', btn: 'bwtoggle', key: 'mc_bw_collapsed', section: 'bedwarsservers' });
+  window.bwToggle = bw.toggle;
+  window.bwGoto = bw.gotoSelf;
+})();
+</script>
+
+<!-- 名字账户：注册 / 登录 / 我的主页 -->
+<script>
+(function () {
+  var ACCTS = 'mc_accts', CUR = 'mc_acct', TOPIC = 'hjmc/acct/';
+  function $(id) { return document.getElementById(id); }
+  function say(t) {
+    var el = $('toast'); if (!el) return;
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t3);
+    el._t3 = setTimeout(function () { el.classList.remove('on'); }, 2800);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function accts() { try { return JSON.parse(localStorage.getItem(ACCTS) || '{}') || {}; } catch (e) { return {}; } }
+  function saveAccts(o) { try { localStorage.setItem(ACCTS, JSON.stringify(o)); } catch (e) {} }
+  function keyOf(n) { return String(n || '').trim().toLowerCase(); }
+
+  /* 密码：PBKDF2-SHA256 + 随机盐，不存明文 */
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function unb64(s) { var t = atob(s), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; }
+  function newSalt() { var a = new Uint8Array(16); crypto.getRandomValues(a); return b64(a.buffer); }
+  function hashPass(pass, saltB64) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pass), { name: 'PBKDF2' }, false, ['deriveBits'])
+      .then(function (k) {
+        return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unb64(saltB64), iterations: 120000, hash: 'SHA-256' }, k, 256);
+      })
+      .then(function (bits) { return b64(bits); });
+  }
+
+  /* 名字 → 可放进网址的短码；账号码用来换设备手动搬账号 */
+  function b64url(s) {
+    return btoa(unescape(encodeURIComponent(String(s))))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64url(s) {
+    var t = String(s || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+    while (t.length % 4) t += '=';
+    return decodeURIComponent(escape(atob(t)));
+  }
+  function codeOf(rec) { return 'HKC1.' + b64url(JSON.stringify(rec)); }
+  function recFromCode(code) {
+    var s = String(code || '').trim();
+    if (s.indexOf('HKC1.') === 0) s = s.slice(5);
+    var o = null;
+    try { o = JSON.parse(unb64url(s)); } catch (e) { o = null; }
+    return (o && o.n && o.s && o.h) ? o : null;
+  }
+
+  var mq = (function () {
+    /* 换设备取回账号：走 ntfy.sh 的公开消息缓存（纯 fetch，不需要服务器）
+       topic 只允许字母数字-_，所以名字统一做 base64url 编码 */
+    var BASE = 'https://ntfy.sh/';
+    function topicOf(k) { return 'hjmc-acct-' + b64url(String(k || '')); }
+    function lastMsg(text) {
+      var out = null, lines = String(text || '').split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        var s = lines[i].trim(); if (!s) continue;
+        try {
+          var o = JSON.parse(s);
+          if (o && o.event === 'message' && o.message) out = o.message;
+        } catch (e) {}
+      }
+      return out;
+    }
+    return {
+      get: function (k, ms) {
+        var url = BASE + topicOf(k) + '/json?poll=1&since=all';
+        return Promise.race([
+          fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+            var m = lastMsg(t); if (!m) return null;
+            try { return JSON.parse(m); } catch (e) { return null; }
+          }).catch(function () { return null; }),
+          new Promise(function (res) { setTimeout(function () { res(null); }, ms || 6000); })
+        ]);
+      },
+      put: function (k, obj) {
+        var url = BASE + topicOf(k) + '?cache=yes';
+        return Promise.race([
+          fetch(url, { method: 'POST', body: JSON.stringify(obj) })
+            .then(function (r) { return !!r.ok; })
+            .catch(function () { return false; }),
+          new Promise(function (res) { setTimeout(function () { res(false); }, 9000); })
+        ]);
+      }
+    };
+  })();
+  window.__mq = mq;   /* 调试用：账号同步通道 */
+
+  function curRec() {
+    var n = ''; try { n = localStorage.getItem(CUR) || ''; } catch (e) {}
+    if (!n) return null;
+    return accts()[keyOf(n)] || null;
+  }
+
+  window.meCopyCode = function () {
+    var rec = curRec();
+    if (!rec) { window.accOpen('in'); return; }
+    var code = codeOf(rec);
+    var el = $('meMode');
+    if (el) el.textContent = '账号码：' + code;
+    function done() { say('账号码已复制；没复制上就手动选中下面这段'); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () { say('这台浏览器不让自动复制，手动选中下面的账号码复制'); });
+      } else { say('这台浏览器不让自动复制，手动选中下面的账号码复制'); }
+    } catch (e) { say('手动选中下面的账号码复制'); }
+  };
+
+  window.accImport = function () {
+    var raw = ($('accCode').value || '').trim();
+    if (!raw) { say('先把账号码粘进来'); return; }
+    var rec = recFromCode(raw);
+    if (!rec) { say('账号码不对，看看是不是没复制全'); return; }
+    var k = keyOf(rec.n);
+    var all = accts(); all[k] = rec; saveAccts(all);
+    $('accName').value = rec.n;
+    window.accTab('in');
+    say('账号码已导入，输密码就能进 ' + rec.n);
+  };
+
+  window.accEntry = function () {
+    if (curRec()) { window.meOpen(); return; }
+    var have = false;
+    try { have = Object.keys(accts()).length > 0; } catch (e) {}
+    window.accOpen(have ? 'in' : 'reg');
+  };
+
+  window.accOpen = function (m) {
+    window.accTab(m || 'reg');
+    $('accMask').classList.add('on');
+    setTimeout(function () { try { $('accName').focus(); } catch (e) {} }, 80);
+  };
+  window.accClose = function () { $('accMask').classList.remove('on'); };
+  window.accTab = function (m) {
+    $('accTabReg').classList.toggle('on', m === 'reg');
+    $('accTabIn').classList.toggle('on', m === 'in');
+    $('accPass2Wrap').style.display = m === 'reg' ? 'block' : 'none';
+    $('accSubmit').textContent = m === 'reg' ? '注册并进入我的主页' : '登录我的主页';
+    $('accTitle').textContent = m === 'reg' ? '名字注册' : '名字登录';
+    $('accHint').textContent = m === 'reg'
+      ? '密码不会明文保存，只存一段加盐哈希。一个名字同一时间只能一台设备在线，要换设备先在原来那台点退出登录。'
+      : '输同一个名字 + 密码。如果这个名字正在另一台设备上登录，得等那边点「退出登录」才能进；账号码粘到上面那格也能救急。';
+    $('accSubmit').dataset.mode = m;
+  };
+
+  window.accSubmit = function () {
+    var mode = $('accSubmit').dataset.mode || 'reg';
+    var name = ($('accName').value || '').trim();
+    var pass = $('accPass').value || '';
+    var pass2 = $('accPass2').value || '';
+    var btn = $('accSubmit');
+    if (name.length < 2 || name.length > 16) { say('名字要 2-16 个字'); return; }
+    if (pass.length < 4) { say('密码至少 4 位'); return; }
+    /* 本机独占：这台已经有人登录着，必须先退出才能换人 */
+    var nowRec = curRec();
+    if (nowRec && keyOf(nowRec.n) !== keyOf(name)) {
+      say('现在是 ' + nowRec.n + ' 登录着，先在「我的主页」点「退出登录」才能换人');
+      return;
+    }
+    btn.disabled = true;
+    function back(msg) { btn.disabled = false; if (msg) say(msg); }
+
+    if (mode === 'reg') {
+      if (pass !== pass2) { back('两次密码不一样'); return; }
+      var k = keyOf(name);
+      if (accts()[k]) { back('这个名字本机已经注册过，切到「登录」'); window.accTab('in'); return; }
+      var s = newSalt();
+      hashPass(pass, s).then(function (h) {
+        var rec = { n: name, s: s, h: h, at: Date.now() };
+        return mq.get(k, 4500).then(function (cloud) {
+          if (cloud && cloud.h) { back('这个名字已经被人注册了，换一个'); return; }
+          var all = accts(); all[k] = rec; saveAccts(all);
+          try { localStorage.setItem(CUR, rec.n); } catch (e) {}
+          return mq.put(k, rec).then(function (ok) {
+            back(ok ? '注册成功，已进入 ' + rec.n + ' 的主页'
+                    : '注册成功（本机）。换设备时在「我的主页」点「复制账号码」带过去就行');
+            function after() {
+              try { window.hkcAutoJoin && window.hkcAutoJoin(rec.n); } catch (e) {}
+              window.accClose(); window.meOpen(); window.accRefresh();
+            }
+            if (window.HKCLock) {
+              HKCLock.claim('n', rec.n).then(function (got) {
+                if (!got) { back('这个名字正在另一台设备上登录，等那边点「退出登录」后再来'); return; }
+                after();
+              });
+            } else { after(); }
+          });
+        });
+      }).catch(function () { back('注册失败：这个浏览器算不了密码哈希'); });
+      return;
+    }
+
+    var k2 = keyOf(name), local = accts()[k2];
+    if (local) {
+      hashPass(pass, local.s).then(function (h) {
+        if (h !== local.h) { back('密码不对'); return; }
+        function after() {
+          try { localStorage.setItem(CUR, local.n); } catch (e) {}
+          back('登录成功，欢迎 ' + local.n);
+          try { window.hkcAutoJoin && window.hkcAutoJoin(local.n); } catch (e) {}
+          window.accClose(); window.meOpen(); window.accRefresh();
+        }
+        if (window.HKCLock) {
+          HKCLock.claim('n', local.n).then(function (got) {
+            if (!got) { back('名字 ' + local.n + ' 正在另一台设备上登录；等那边点「退出登录」后再来'); return; }
+            after();
+          });
+        } else { after(); }
+      }).catch(function () { back('登录失败：这个浏览器算不了密码哈希'); });
+      return;
+    }
+    mq.get(k2, 7000).then(function (cloud) {
+      if (!cloud || !cloud.h) { back('本机和云端都没找到这个名字（没网或名字打错）'); return; }
+      hashPass(pass, cloud.s).then(function (h) {
+        if (h !== cloud.h) { back('密码不对'); return; }
+        var a = accts(); a[k2] = cloud; saveAccts(a);
+        function after() {
+          try { localStorage.setItem(CUR, cloud.n); } catch (e) {}
+          back('登录成功，账号已从云端取回');
+          try { window.hkcAutoJoin && window.hkcAutoJoin(cloud.n); } catch (e) {}
+          window.accClose(); window.meOpen(); window.accRefresh();
+        }
+        if (window.HKCLock) {
+          HKCLock.claim('n', cloud.n).then(function (got) {
+            if (!got) { back('名字 ' + cloud.n + ' 正在另一台设备上登录；等那边点「退出登录」后再来'); return; }
+            after();
+          });
+        } else { after(); }
+      }).catch(function () { back('登录失败：这个浏览器算不了密码哈希'); });
+    });
+  };
+
+  window.meOpen = function () {
+    var rec = curRec();
+    if (!rec) { window.accOpen('in'); return; }
+    $('meAva').textContent = String(rec.n || '?').trim().charAt(0).toUpperCase();
+    $('meName').textContent = rec.n;
+    $('meSub').textContent = '注册于 ' + new Date(rec.at || Date.now()).toLocaleDateString() + ' · 账号名就是名字';
+    var recents = [], favs = [], mods = {}, bundles = {};
+    try { recents = JSON.parse(localStorage.getItem('mc_recent') || '[]') || []; } catch (e) {}
+    try { favs = JSON.parse(localStorage.getItem('mc_fav') || '[]') || []; } catch (e) {}
+    try { mods = JSON.parse(localStorage.getItem('mc_mods_v2') || '{}') || {}; } catch (e) {}
+    try { bundles = JSON.parse(localStorage.getItem('mc_bundles_v1') || '{}') || {}; } catch (e) {}
+    var mc = 0, bc = 0, v;
+    for (v in mods) mc += (mods[v] || []).length;
+    for (v in bundles) bc += (bundles[v] || []).length;
+    var team = null; try { team = JSON.parse(localStorage.getItem('mc_team') || 'null'); } catch (e) {}
+    var online = 0; try { online = (window.MCCount && window.MCCount.count()) || 0; } catch (e) {}
+    var cards = [
+      { k: recents[0] ? recents[0].n : '还没玩过', t: '最近在玩' },
+      { k: favs.length + ' 个', t: '收藏的版本' },
+      { k: mc + ' 个 / ' + bc + ' 套', t: '已加模组 / 套装' },
+      { k: (team && team.name) ? team.name : '还没加入', t: 'HKC 团队' },
+      { k: online + ' 人', t: '本月登录人数' }
+    ];
+    $('meStats').innerHTML = cards.map(function (c) {
+      return '<div class="mestat"><b>' + esc(c.k) + '</b><span>' + esc(c.t) + '</span></div>';
+    }).join('');
+    $('meMode').textContent = '这台设备已登录。同一个名字同一时间只能一台设备在线——要换设备，先在这台点「退出登录」，那边就能进去。';
+    $('mePage').classList.add('on');
+  };
+  window.meClose = function () { $('mePage').classList.remove('on'); };
+  window.meLogout = function () {
+    if (!confirm('退出登录？本机记录会留着，下次还能用名字 + 密码登录。')) return;
+    var rec = curRec();
+    try { localStorage.removeItem(CUR); } catch (e) {}
+    if (rec && window.HKCLock) HKCLock.release('n', rec.n);
+    window.meClose(); window.accRefresh();
+    say('已退出登录，这个名字现在别的设备能登录了');
+  };
+  window.accRefresh = function () {
+    var b = $('accBtn'); if (!b) return;
+    var rec = curRec();
+    b.textContent = rec ? ('我的主页 · ' + rec.n) : '名字登录';
+    b.title = rec ? '点开我的主页' : '注册 / 登录';
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.accRefresh(); });
+  else window.accRefresh();
+})();
+</script>
+<script>
+/* 卡片进场动效：只给页面加载时已经存在的卡片加动画，之后动态插入的卡片照常直接显示 */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var els = document.querySelectorAll('.row, .lbrow');
+  if (!els.length) return;
+  var io = new IntersectionObserver(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].isIntersecting) {
+        list[i].target.classList.remove('pre');
+        list[i].target.classList.add('seen');
+        io.unobserve(list[i].target);
+      }
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+  for (var i = 0; i < els.length; i++) { els[i].classList.add('pre'); io.observe(els[i]); }
+})();
+</script>
+</body>
+</html>
+
