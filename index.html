@@ -2204,6 +2204,7 @@
 
   var start = performance.now();
   function loop(now) {
+    if (!started) return;
     var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     draw((now - start) / 1000, dt);
@@ -2219,11 +2220,22 @@
     if (reduce) draw(3, 0); else requestAnimationFrame(loop);
   }
 
+  function showVideo() {
+    if (!vid) return;
+    started = false;
+    if (cv) cv.style.display = 'none';
+    vid.style.display = 'block';
+    last = performance.now();
+    var q = vid.play(); if (q && q.catch) q.catch(function () {});
+  }
+
   if (vid) {
     vid.addEventListener('error', startCanvas);
+    vid.addEventListener('canplay', function () { if (vid.readyState >= 2 && vid.style.display === 'none') showVideo(); });
+    vid.addEventListener('playing', function () { if (vid.style.display === 'none') showVideo(); });
     var p = vid.play();
     if (p && p.catch) p.catch(function () {});
-    setTimeout(function () { if (vid.readyState < 2 && !started) startCanvas(); }, 6000);
+    setTimeout(function () { if (vid.readyState < 2 && !started) startCanvas(); }, 15000);
   } else {
     startCanvas();
   }
