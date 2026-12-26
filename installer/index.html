@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HC0 PRO · Minecraft 启动器下载</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#07060f;
+    --ink:#f1ecff;
+    --sub:#9d93bb;
+    --line:rgba(168,85,247,.16);
+    --a1:#8b5cf6;
+    --a2:#38bdf8;
+    --ok:#34d399;
+  }
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--ink);overflow-x:hidden;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(130px)}
+  .glow::before{width:860px;height:860px;left:50%;top:-460px;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(168,85,247,.34),rgba(168,85,247,0) 62%)}
+  .glow::after{width:720px;height:720px;right:-200px;top:320px;
+    background:radial-gradient(circle,rgba(56,189,248,.26),rgba(56,189,248,0) 62%)}
+  .grid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(circle at 50% 18%,#000 0%,transparent 70%);
+    -webkit-mask-image:radial-gradient(circle at 50% 18%,#000 0%,transparent 70%);}
+
+  .wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 30px}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:40px;height:40px;border-radius:10px}
+  .brand b{font-size:16px;letter-spacing:.6px}
+  .brand b i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:1.4px;
+    padding:2px 6px;margin-left:6px;border-radius:5px;vertical-align:2px;
+    background:rgba(139,92,246,.28);border:1px solid rgba(139,92,246,.5);color:#ddd6fe}
+  .brand span{font-size:11.5px;color:#7a6f96;margin-left:6px}
+  .badge{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;
+    padding:7px 15px;background:rgba(168,85,247,.07)}
+
+  .hero{text-align:center;padding:40px 0 0}
+  .appicon{width:136px;height:136px;border-radius:32px;
+    box-shadow:0 30px 66px -16px rgba(168,85,247,.62),0 0 0 1px rgba(255,255,255,.08);
+    animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .hero h1{font-size:52px;font-weight:800;letter-spacing:-.5px;margin:26px 0 14px;
+    background:linear-gradient(96deg,#e9d5ff,#a855f7 38%,#38bdf8 82%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 small{font-size:16px;font-weight:800;letter-spacing:3px;vertical-align:12px;
+    -webkit-text-fill-color:#ddd6fe;opacity:.85}
+  .hero p{color:var(--sub);font-size:16.5px;line-height:1.8}
+  .hero p em{color:#c4b5fd;font-style:normal}
+
+  .cta{margin:34px auto 0;display:flex;flex-direction:column;align-items:center;gap:15px}
+  .btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:#f6f1ff;
+    padding:18px 44px;border-radius:16px;font-weight:800;font-size:17px;
+    background:linear-gradient(135deg,#a855f7,#7c5cf5 45%,#38bdf8);
+    box-shadow:0 20px 44px -14px rgba(140,92,246,.85),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.08);
+    box-shadow:0 26px 56px -14px rgba(140,92,246,.95),inset 0 1px 0 rgba(255,255,255,.4)}
+  .btn:active{transform:translateY(0)}
+  .btn svg{width:20px;height:20px}
+  .btn small{font-weight:600;font-size:12.5px;opacity:.85}
+  .meta{color:#7d7398;font-size:13px}
+  .meta span{color:#574f70;margin:0 9px}
+  .safe{display:flex;gap:20px;justify-content:center;margin-top:4px;font-size:12.5px;color:#7d7398}
+  .safe i{display:inline-flex;align-items:center;gap:7px;font-style:normal}
+  .safe i::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+  .spec{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:56px 0 0;
+    padding:20px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .spec div{text-align:center}
+  .spec b{display:block;font-size:19px;color:#e9d5ff;margin-bottom:5px}
+  .spec u{text-decoration:none;font-size:12px;color:#7d7398}
+
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:56px 0 0}
+  .card{padding:22px 20px;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(168,85,247,.09),rgba(255,255,255,.012));
+    transition:transform .2s,border-color .2s,background .2s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(168,85,247,.42);
+    background:linear-gradient(180deg,rgba(168,85,247,.18),rgba(56,189,248,.03))}
+  .card h3{font-size:15px;margin-bottom:9px;display:flex;align-items:center;gap:9px}
+  .dot{width:9px;height:9px;border-radius:2px;background:linear-gradient(135deg,var(--a1),var(--a2))}
+  .card p{font-size:13px;color:var(--sub);line-height:1.65}
+
+  .shots{margin:60px 0 0;display:flex;flex-direction:column;gap:22px}
+  .frame{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 40px 90px -34px rgba(0,0,0,.95),0 0 0 1px rgba(168,85,247,.14);background:#0b0817}
+  .bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#130d24;
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .bar b{width:11px;height:11px;border-radius:50%;background:#332a4d;display:block}
+  .bar em{flex:1;height:22px;border-radius:7px;background:#1b1430;display:flex;align-items:center;
+    padding:0 12px;font-style:normal;font-size:11.5px;color:#6e6293}
+  .frame img{display:block;width:100%;height:auto}
+
+  .steps{margin:60px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{padding:20px;border-radius:16px;border:1px dashed rgba(168,85,247,.24);background:rgba(168,85,247,.04)}
+  .step b{display:block;font-size:13px;color:#c4b5fd;margin-bottom:8px}
+  .step p{font-size:12.8px;color:var(--sub);line-height:1.6}
+
+  footer{margin:70px 0 48px;text-align:center;color:#4f4766;font-size:12.5px;line-height:1.9}
+
+  @media (max-width:860px){
+    .features,.spec{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:1fr}
+    .hero h1{font-size:34px}
+    .appicon{width:104px;height:104px;border-radius:24px}
+    .btn{padding:15px 30px;font-size:15.5px}
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="grid"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="assets/icon-512.png" alt="HC0 PRO 图标">
+      <div><b>HC0<i>PRO</i></b><span>by HAO_JIAXIANG</span></div>
+    </div>
+    <div class="badge">Windows 版 · v3.0.0</div>
+  </header>
+
+  <section class="hero">
+    <img class="appicon" src="assets/icon-512.png" alt="HC0 PRO 启动器图标">
+    <h1>HC0 <small>PRO</small></h1>
+    <p>微软正版登录、离线多账户、936 个官方版本、上万模组，<br>
+       配上 PCL Pro 风的界面和 Minecraft 雪景动态壁纸。<br>
+       <em>没有捆绑软件，装到 Program Files，系统「设置 → 应用」里能查、能卸。</em></p>
+
+    <div class="cta">
+      <a class="btn" href="https://github.com/haojiaxian/M-C/releases/download/v3.0.0/HC0PRO-Setup-v3.0.0.exe" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
+        </svg>
+        下载安装包
+        <small id="pkgSize">162 MB</small>
+      </a>
+      <div class="meta">Windows 10 / 11 · 64 位<span>·</span>双击即安装<span>·</span>安装时弹一次 UAC 授权</div>
+      <div class="safe"><i>无捆绑</i><i>系统可检测</i><i>可随时干净卸载</i></div>
+    </div>
+  </section>
+
+  <section class="spec">
+    <div><b>936</b><u>官方版本</u></div>
+    <div><b>4839+</b><u>可装模组</u></div>
+    <div><b>正版 + 离线</b><u>账户类型</u></div>
+    <div><b>364 MB</b><u>安装后占用</u></div>
+  </section>
+
+  <section class="features">
+    <div class="card"><h3><span class="dot"></span>微软正版登录</h3><p>点一下在浏览器里跳微软官方授权页登录，进正版服务器、挂皮肤、显示正版 ID。</p></div>
+    <div class="card"><h3><span class="dot"></span>离线多账户</h3><p>多个名字随便切，每个自动生成头像和离线 UUID，进游戏就是这个名字。</p></div>
+    <div class="card"><h3><span class="dot"></span>全版本版本库</h3><p>正式版、快照、远古 Alpha 全在，一键下载，一键给某版本装 Fabric。</p></div>
+    <div class="card"><h3><span class="dot"></span>Modrinth 模组商店</h3><p>按你的版本和加载器筛选，点一下直接下到 mods 文件夹，已安装的还能卸。</p></div>
+    <div class="card"><h3><span class="dot"></span>PCL Pro 风 + 动态壁纸</h3><p>顶部标签 + 半透明磨砂卡片 + 大启动按钮；背景是 MC 网页版同款雪景视频，可换绘制版。</p></div>
+    <div class="card"><h3><span class="dot"></span>系统级安装可卸载</h3><p>装到 <b>C:\Program Files\HC0 PRO</b>，登记进 Windows 应用列表，「设置 → 应用」里能看见，点卸载就走完整卸载流程。</p></div>
+  </section>
+
+  <section class="steps">
+    <div class="step"><b>① 下载安装包</b><p>点上面的按钮，浏览器会问你存哪里，建议直接存到「下载」。</p></div>
+    <div class="step"><b>② 授权并安装</b><p>双击后会弹「用户账户控制」提示，点「是」；接着弹 HC0 PRO 安装界面，确认安装位置（默认 C:\Program Files\HC0 PRO）、要不要建桌面图标，点「立即安装」。</p></div>
+    <div class="step"><b>③ 打开就能玩</b><p>桌面会出现 HC0 PRO 图标，自动读你 .minecraft 里的版本，选好点「启动游戏」。<br>
+      装完后「设置 → 应用 → 应用和功能」里能看到 HC0 PRO 3.0.0，也能直接从那里卸载（游戏存档和 .minecraft 不动）。</p></div>
+  </section>
+
+  <section class="shots">
+    <div class="frame">
+      <div class="bar"><b></b><b></b><b></b><em>启动页 · 版本列表 + 详情 + 大启动按钮</em></div>
+      <img src="assets/preview-launch.png" alt="启动页界面">
+    </div>
+    <div class="frame">
+      <div class="bar"><b></b><b></b><b></b><em>模组商店 · 按 26.4.1 + Fabric 筛选</em></div>
+      <img src="assets/preview-mods.png" alt="模组商店界面">
+    </div>
+    <div class="frame">
+      <div class="bar"><b></b><b></b><b></b><em>账户 · 微软正版登录 + 离线账户</em></div>
+      <img src="assets/preview-accounts.png" alt="账户界面">
+    </div>
+  </section>
+
+  <footer>
+    HC0 PRO v3.0.0 · 内置 Electron 内核<br>
+    © 2026 HC0 PRO · 制作不易，感谢使用
+  </footer>
+</div>
+</body>
+</html>
