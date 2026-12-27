@@ -2045,6 +2045,9 @@
     save(db); saveB(bd); paint(); render();
     toast('已卸下 ' + bundleName(state.ver, tp));
   }
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (e) {}
+  }
   window.hkcStart = function (u, label) {
     var sp = document.getElementById('hkcSplash');
     if (!sp || !u) { location.href = u; return; }
@@ -2054,21 +2057,101 @@
     var name = label || String(u).replace(/^games\//, '').replace(/\.html.*$/, '').replace(/^minecraft-/, '');
     name = String(name).replace(/^Minecraft\s*/i, '');
     vEl.textContent = name ? ('正在启动 Minecraft ' + name) : '';
-    hint.textContent = '正在加载客户端，请稍候…';
+    hue.state = 0; hue.cancelReason = ''; hue.abort = null; hue.pending = null;
     fill.style.width = '0%';
+    hint.textContent = '正在检查本地缓存…';
     sp.classList.add('on');
-    var p = 0;
-    var iv = setInterval(function () {
-      p += Math.max(2.5, (86 - p) * 0.09);
-      fill.style.width = Math.min(p, 88).toFixed(1) + '%';
-    }, 60);
-    setTimeout(function () { hint.textContent = '正在载入世界…'; }, 720);
-    setTimeout(function () {
-      clearInterval(iv);
+    var MB = function (n) { return (n / 1048576).toFixed(1) + ' MB'; };
+    var left = function (s) {
+      if (!isFinite(s) || s <= 0) return '—';
+      if (s < 60) return Math.ceil(s) + ' 秒';
+      return Math.floor(s / 60) + ' 分 ' + Math.round(s % 60) + ' 秒';
+    };
+    var done = function (note) {
+      hue.state = 2;
+      if (note) hint.textContent = note;
       fill.style.width = '100%';
-      hint.textContent = '启动完成，进入游戏';
-      setTimeout(function () { location.href = u; }, 230);
-    }, 1450);
+      setTimeout(function () {
+        if (hue.blobUrl) { location.href = hue.blobUrl; return; }
+        location.href = u;
+      }, 240);
+    };
+    var abs = u;
+    try { abs = new URL(u, location.href).href; } catch (e) {}
+    var direct = function (note) {
+      hue.state = 2;
+      hint.textContent = note || '开始加载客户端…';
+      fill.style.width = '30%';
+      setTimeout(function () { location.href = u; }, 200);
+    };
+    if (!window.fetch || !window.ReadableStream || !window.caches) { direct(); return; }
+
+    (async function () {
+      var cache = null;
+      var CACHE_NAME = 'mc-games-v1';
+      try { cache = await caches.open(CACHE_NAME); } catch (e) { cache = null; }
+      if (cache) {
+        try {
+          var hit = await cache.match(abs, { ignoreSearch: true });
+          if (hit) { hue.size = parseInt(hit.headers.get('content-length') || '0', 10) || 0; done('已在本地缓存 · 秒开'); return; }
+        } catch (e) {}
+      }
+      hint.textContent = '正在下载客户端…';
+      var t0 = performance.now();
+      var got = 0, total = 0, res = null;
+      var ctl = window.AbortController ? new AbortController() : null;
+      hue.abort = ctl;
+      try {
+        res = await fetch(abs, { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+      } catch (e) {
+        direct('连不上加速节点，改为直接打开…');
+        return;
+      }
+      if (hue.state === 1) return;
+      if (!res || !res.ok) { direct('服务器无响应，直接打开…'); return; }
+      total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+      var chunks = [];
+      try {
+        var reader = res.body.getReader();
+        for (;;) {
+          var r = await reader.read();
+          if (hue.state === 1) { try { reader.cancel(); } catch (e2) {} return; }
+          if (r.done) break;
+          chunks.push(r.value);
+          got += r.value.length;
+          var el = Math.max(0.25, (performance.now() - t0) / 1000);
+          var spd = got / el;
+          var pct = total ? Math.min(99.4, got / total * 100) : Math.min(95, got / 12000000 * 100);
+          fill.style.width = pct.toFixed(1) + '%';
+          hint.textContent = '已下载 ' + MB(got) + (total ? ' / ' + MB(total) : '') +
+            ' · ' + Math.round(spd / 1024) + ' KB/s' +
+            (total ? ' · 剩余约 ' + left((total - got) / Math.max(1, spd)) : '');
+        }
+      } catch (e) {
+        if (hue.state === 1) return;
+        direct('下载中断，改为直接打开…');
+        return;
+      }
+      var blob = new Blob(chunks, { type: 'text/html; charset=utf-8' });
+      if (cache) {
+        try {
+          await cache.put(abs, new Response(blob, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(blob.size) } }));
+          var ks = await cache.keys();
+          if (ks.length > 8) { for (var ki = 0; ki < ks.length - 8; ki++) { try { await cache.delete(ks[ki]); } catch (e) {} } }
+        } catch (e) {}
+      }
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
+        try { hue.blobUrl = URL.createObjectURL(blob); } catch (e) {}
+      }
+      done('加载完成（' + MB(got) + '）· 正在进入游戏');
+    })();
+  };
+  var hue = { state: 0, blobUrl: '', abort: null };
+  window.hkcCancel = function () {
+    hue.state = 1;
+    try { if (hue.abort) hue.abort.abort(); } catch (e) {}
+    var sp = document.getElementById('hkcSplash');
+    if (sp) sp.classList.remove('on');
   };
   window.go = function (u) { window.hkcStart(u); };
   window.openMod = function (m) {
@@ -3421,6 +3504,7 @@
   <div class="sp-v" id="spVer"></div>
   <div class="sp-bar"><i id="spFill"></i></div>
   <div class="sp-h" id="spHint">正在加载客户端，请稍候…</div>
+  <button class="go ghost" id="spCancel" onclick="hkcCancel()" style="margin-top:20px;padding:9px 20px;font-size:13px">取消</button>
   <div class="sp-foot">HKC TEAM · HAO_JIAXIANG</div>
 </div>
 <script>
