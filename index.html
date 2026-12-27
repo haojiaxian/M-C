@@ -435,6 +435,8 @@
     background: linear-gradient(90deg, #6a5cff, #5aa6ff);
     box-shadow: 0 0 12px rgba(120,150,255,.7); transition: width .12s linear;
   }
+  #hkcSplash .sp-bar.indet i { width: 34%; animation: hkcIndet 1.05s linear infinite; transition: none; }
+  @keyframes hkcIndet { from { transform: translateX(-105%) } to { transform: translateX(300%) } }
   #hkcSplash .sp-h { margin-top: 14px; font-size: 12px; letter-spacing: .06em; color: #8693a8; }
   #hkcSplash .sp-foot {
     position: absolute; bottom: 24px; font-size: 12px; letter-spacing: .16em; color: #5f6a7d;
@@ -2110,6 +2112,10 @@
       if (hue.state === 1) return;
       if (!res || !res.ok) { direct('服务器无响应，直接打开…'); return; }
       total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+      var enc = String(res.headers.get('content-encoding') || '').toLowerCase();
+      var totalOk = total > 0 && (enc === '' || enc === 'identity');
+      var bar = document.getElementById('spFill');
+      if (!totalOk) { fill.style.width = '34%'; try { fill.parentNode.classList.add('indet'); } catch (e) {} }
       var chunks = [];
       try {
         var reader = res.body.getReader();
@@ -2121,17 +2127,20 @@
           got += r.value.length;
           var el = Math.max(0.25, (performance.now() - t0) / 1000);
           var spd = got / el;
-          var pct = total ? Math.min(99.4, got / total * 100) : Math.min(95, got / 12000000 * 100);
-          fill.style.width = pct.toFixed(1) + '%';
-          hint.textContent = '已下载 ' + MB(got) + (total ? ' / ' + MB(total) : '') +
-            ' · ' + Math.round(spd / 1024) + ' KB/s' +
-            (total ? ' · 剩余约 ' + left((total - got) / Math.max(1, spd)) : '');
+          if (totalOk) {
+            fill.style.width = Math.min(99.4, got / total * 100).toFixed(1) + '%';
+            hint.textContent = '已下载 ' + MB(got) + ' / ' + MB(total) +
+              ' · ' + Math.round(spd / 1024) + ' KB/s · 剩余约 ' + left((total - got) / Math.max(1, spd));
+          } else {
+            hint.textContent = '已下载 ' + MB(got) + ' · ' + Math.round(spd / 1024) + ' KB/s · 已用 ' + left(el);
+          }
         }
       } catch (e) {
         if (hue.state === 1) return;
         direct('下载中断，改为直接打开…');
         return;
       }
+      try { fill.parentNode.classList.remove('indet'); fill.style.width = '100%'; } catch (e) {}
       var blob = new Blob(chunks, { type: 'text/html; charset=utf-8' });
       if (cache) {
         try {
