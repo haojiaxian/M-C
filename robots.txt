@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haojiaxian.github.io/M-C/sitemap.xml
