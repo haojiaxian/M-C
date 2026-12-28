@@ -3,6 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* 轻量模式：给老配置电脑自动降级（硬盘 <256GB / 内存 ≤4GB / 核数 ≤4 / 省流量 / 用户手动选择） */
+(function () {
+  try {
+    var q = (location.search.match(/[?&]lite=([^&]+)/) || [])[1];
+    var pref = null;
+    try { pref = localStorage.getItem('hkc-lite'); } catch (e) {}
+    if (q === '1') { window.HKC_LITE = true; window.HKC_LITE_MANUAL = true; }
+    else if (q === '0') { window.HKC_LITE = false; window.HKC_LITE_MANUAL = true; }
+    else if (pref === '1') { window.HKC_LITE = true; window.HKC_LITE_MANUAL = true; }
+    else if (pref === '0') { window.HKC_LITE = false; window.HKC_LITE_MANUAL = true; }
+    else {
+      var n = navigator, hit = false;
+      try { if (n.connection && n.connection.saveData) hit = true; } catch (e) {}
+      try { if (n.deviceMemory && n.deviceMemory <= 4) hit = true; } catch (e) {}
+      try { if (n.hardwareConcurrency && n.hardwareConcurrency <= 2) hit = true; } catch (e) {}
+      try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) hit = true; } catch (e) {}
+      window.HKC_LITE = hit;
+      window.HKC_LITE_AUTO = hit;
+    }
+  } catch (e) { window.HKC_LITE = false; }
+  if (window.HKC_LITE) document.documentElement.className += ' hkc-lite';
+})();
+</script>
 <title>我的世界网页版 · 免安装在线玩（经典版到 26.4 共 30 个版本）</title>
 <meta name="description" content="我的世界网页版在线玩：不用下载、不用安装，浏览器打开就能进 1.4.7 到 26.4 等 30 个版本，自带模组商店、光影包、服务器榜单和联机聊天室。手机、平板、电脑都能玩。">
 <meta name="keywords" content="我的世界网页版,MC网页版,我的世界在线玩,免安装我的世界,minecraft网页版,网页版MC,eaglercraft,在线MC,免费我的世界,手机玩我的世界">
@@ -1004,7 +1028,8 @@
 </style>
 </head>
 <body>
-<video id="bgvid" autoplay muted loop playsinline preload="auto" src="bg.mp4"></video>
+<video id="bgvid" muted loop playsinline preload="metadata" data-src="bg.mp4"></video>
+<img id="bgpic" alt="" decoding="async" fetchpriority="low">
 <canvas id="bg"></canvas>
 <div class="wrap">
 
@@ -2076,6 +2101,8 @@
     try { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (e) {}
   }
   window.hkcStart = function (u, label) {
+    /* 轻量模式：不在内存里整包下载客户端（省 20–80MB 峰值内存），直接跳转由浏览器/SW 接管 */
+    if (window.HKC_LITE) { location.href = u; return; }
     var sp = document.getElementById('hkcSplash');
     if (!sp || !u) { location.href = u; return; }
     var fill = document.getElementById('spFill');
@@ -2210,6 +2237,11 @@
 <script>
 (function () {
   var vid = document.getElementById('bgvid');
+  /* 轻量模式不下载 7.5MB 壁纸视频；正常模式才给 video 挂上源 */
+  if (vid && !window.HKC_LITE) {
+    var ds = vid.getAttribute('data-src');
+    if (ds && !vid.getAttribute('src')) { vid.src = ds; try { vid.load(); } catch (e) {} }
+  }
   var cv = document.getElementById('bg');
   var ctx = (cv && cv.getContext) ? cv.getContext('2d') : null;
   var W = 0, H = 0, DPR = 1, stars = [], clouds = [], cubes = [], last = 0, started = false;
@@ -2346,7 +2378,11 @@
     var q = vid.play(); if (q && q.catch) q.catch(function () {});
   }
 
-  if (vid) {
+  if (window.HKC_LITE) {
+    /* 轻量模式：只用静态首帧图，不播视频、不跑 canvas 动画 */
+    if (vid) { try { vid.pause(); } catch (e) {} }
+    if (cv) cv.style.display = 'none';
+  } else if (vid) {
     vid.addEventListener('error', startCanvas);
     vid.addEventListener('canplay', function () { if (vid.readyState >= 2 && vid.style.display === 'none') showVideo(); });
     vid.addEventListener('playing', function () { if (vid.style.display === 'none') showVideo(); });
@@ -3971,6 +4007,7 @@ function bedrockLaunch() {
 })();
 </script>
 <script src="holiday.js" defer></script>
+<script src="lite.js" defer></script>
 </body>
 </html>
 
