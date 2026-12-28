@@ -166,13 +166,15 @@
       var small = !!(g && g < AUTO_FREE_GB);
       var tight = !!(g && g < SOFT_FREE_GB);
       var manual = !!window.HKC_LITE_MANUAL;
-      if (small && !window.HKC_LITE && !manual) {
+      /* 硬件明显够用（≥8GB 内存 且 ≥4 核）时，即使磁盘紧张也不强制降级，只提示 */
+      var strong = !!(info.ram && info.ram >= 8 && info.cores && info.cores >= 4);
+      if (small && !window.HKC_LITE && !manual && !strong) {
         enable(false);
         chip('轻量模式已开启', '空间偏小，已自动降级 · ' + dt, true);
       } else if (window.HKC_LITE) {
         var why = extra.length ? extra.join(' · ') : '已自动降级';
         chip('轻量模式已开启', why + (dt ? ' · ' + dt : ''), true);
-      } else if (tight && !manual) {
+      } else if ((tight || small) && !manual) {
         chip('可一键开启轻量模式', dt + ' · 关掉壁纸更省内存', false);
       }
     });
