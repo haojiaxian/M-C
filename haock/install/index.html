@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAOCK OS 装机图文教程 · Rufus / Ventoy 写盘 · 分区 · 首次开机</title>
+<meta name="description" content="HAOCK OS 装机完整图文教程：校验镜像、Rufus 与 Ventoy 两种写盘方式、进启动项、分区方案、首次开机向导与常见故障排查。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --g1:#2BE0A6; --g2:#2E7BF6;
+  --ink:#06090F; --line:rgba(255,255,255,.09);
+  --txt:#EAF0F8; --dim:#93A2B8; --card:rgba(255,255,255,.035);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--txt);line-height:1.8;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.aura{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(50vw 40vw at 85% -6%,rgba(46,123,246,.16),transparent 60%),
+             radial-gradient(45vw 40vw at 5% 2%,rgba(43,224,166,.1),transparent 60%)}
+main,header{position:relative;z-index:1}
+a{color:var(--g1);text-decoration:none}
+
+/* 顶部 */
+header.top{border-bottom:1px solid var(--line);background:rgba(6,9,15,.7);backdrop-filter:blur(14px);
+  position:sticky;top:0;z-index:60}
+.top-in{max-width:1180px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;gap:14px}
+.logo{width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(150deg,var(--g1),var(--g2));display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}
+.logo i{background:#fff;border-radius:2px;display:block}
+.top b{font-size:15px;font-weight:800;letter-spacing:.02em}
+.top span{font-size:12px;color:var(--dim);padding-left:12px;border-left:1px solid var(--line)}
+.top .r{margin-left:auto;font-size:12px;color:var(--dim)}
+
+/* 布局 */
+.layout{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:212px 1fr;gap:56px;align-items:start}
+.toc{position:sticky;top:86px;font-size:13px;padding-top:44px}
+.toc h4{font-size:11px;letter-spacing:.18em;color:#5F6E84;text-transform:uppercase;margin-bottom:14px;font-weight:700}
+.toc a{display:block;color:var(--dim);padding:7px 0 7px 12px;border-left:2px solid transparent;transition:.2s}
+.toc a:hover{color:#fff}
+.toc a.on{color:var(--g1);border-left-color:var(--g1)}
+.toc .meta{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:#5F6E84;line-height:1.8}
+article{min-width:0;padding:44px 0 80px;max-width:760px}
+
+/* 标题区 */
+.eyebrow{font-size:11.5px;letter-spacing:.2em;color:var(--g1);font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.22;font-weight:900;letter-spacing:-.02em;margin:14px 0 16px}
+.lead{color:var(--dim);font-size:15px}
+.meta-row{display:flex;gap:22px;flex-wrap:wrap;margin:26px 0 0;padding:16px 20px;border:1px solid var(--line);
+  border-radius:14px;background:var(--card);font-size:12.5px;color:var(--dim)}
+.meta-row b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+
+/* 提示条 */
+.note{display:flex;gap:12px;padding:15px 18px;border-radius:12px;font-size:13.5px;margin:22px 0;
+  border:1px solid rgba(255,196,84,.32);background:rgba(255,196,84,.07);color:#F3DFB8}
+.note.tip{border-color:rgba(43,224,166,.3);background:rgba(43,224,166,.07);color:#CBEDE2}
+.note.danger{border-color:rgba(255,92,92,.34);background:rgba(255,92,92,.08);color:#FFD3D3}
+.note b{color:#fff}
+.note .ico{flex:0 0 18px;font-weight:900;line-height:1.6}
+
+/* 章节 */
+section{padding-top:52px;scroll-margin-top:80px}
+h2{font-size:23px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;display:flex;align-items:baseline;gap:10px}
+h2 .num{font-size:12px;font-weight:700;color:#04131a;background:linear-gradient(120deg,var(--g1),var(--g2));
+  border-radius:6px;padding:3px 7px;letter-spacing:.04em}
+h2 + .sub{color:var(--dim);font-size:13.5px;margin-bottom:22px}
+h3{font-size:16px;font-weight:700;margin:26px 0 8px}
+p{font-size:14.5px;color:#C9D6E4;margin:12px 0}
+p.dim{color:var(--dim);font-size:13.5px}
+
+/* 图 */
+figure{margin:22px 0 8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0A1018}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:12px;color:#6C7C92;padding:10px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+
+/* 代码 */
+pre{position:relative;background:#0A1018;border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;overflow-x:auto;margin:16px 0;font-size:12.5px;line-height:1.7}
+code{font-family:"SFMono-Regular",Consolas,"Cascadia Mono",monospace;color:#BFD8FF}
+pre code{color:#D6E4F2}
+.copy{position:absolute;top:10px;right:10px;font-size:11px;padding:4px 9px;border-radius:7px;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--dim);cursor:pointer;font-family:inherit}
+.copy:hover{color:#fff;border-color:rgba(43,224,166,.4)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:18px 0;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.1em;color:#6C7C92;background:rgba(255,255,255,.025);font-weight:600;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td b{font-weight:700}
+kbd{font-family:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;white-space:nowrap}
+
+/* 步骤卡 */
+.steps{display:grid;gap:12px;margin:22px 0}
+.step{display:flex;gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.step .n{flex:0 0 28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;
+  color:#04131a;background:linear-gradient(120deg,var(--g1),var(--g2))}
+.step b{display:block;font-size:14.5px;margin-bottom:3px}
+.step p{margin:0;font-size:13.5px;color:var(--dim)}
+
+/* 方案对比 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.plan{padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.plan .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.plan .h b{font-size:15px}
+.plan ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--dim)}
+.plan li{margin:5px 0}
+.taga{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700;color:#06231A;background:linear-gradient(100deg,var(--g1),#59D9C0)}
+.taga.g{color:#BFD8FF;background:rgba(46,123,246,.18);border:1px solid rgba(46,123,246,.4)}
+
+footer{border-top:1px solid var(--line);padding:36px 0;font-size:12px;color:#5F6E84}
+footer .w{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .toc{position:static;padding:24px 0 0;display:none}
+  article{max-width:none}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  h2{font-size:20px}
+  .meta-row{gap:16px;padding:14px 16px}
+  th,td{padding:10px 11px}
+  table{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="aura"></div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><i></i><i></i><i></i><i></i></div>
+    <b>HAOCK OS</b><span>装机图文教程</span>
+    <div class="r">适用于 1.0 · amd64</div><a class="r" href="../" style="margin-left:18px;color:#2BE0A6">← 返回官网</a>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- 侧边目录 -->
+  <aside class="toc">
+    <h4>目录</h4>
+    <a href="#s1">1 · 装机前准备</a>
+    <a href="#s2">2 · 校验镜像</a>
+    <a href="#s3">3 · Rufus 写盘</a>
+    <a href="#s4">4 · Ventoy 写盘</a>
+    <a href="#s5">5 · 进启动项</a>
+    <a href="#s6">6 · 分区方案</a>
+    <a href="#s7">7 · 首次开机</a>
+    <a href="#s8">8 · 故障排查</a>
+    <div class="meta">
+      全程约 20 分钟<br>
+      （不含下载镜像）<br><br>
+      需要一支 ≥8 GB 的 U 盘<br>
+      写盘会清空 U 盘
+    </div>
+  </aside>
+
+  <!-- 正文 -->
+  <article>
+    <div class="eyebrow">Installation Guide</div>
+    <h1>把 HAOCK OS 装进你的电脑</h1>
+    <p class="lead">从一支 U 盘开始，到第一次进入桌面。三步走：写盘 → 调启动项 → 分区安装。下面每一步都写了"点哪里、填什么、出错怎么办"。</p>
+
+    <div class="meta-row">
+      <div><b>20 分钟</b>装机耗时</div>
+      <div><b>8 GB+</b>U 盘容量</div>
+      <div><b>2 种</b>写盘工具</div>
+      <div><b>BIOS / UEFI</b>双引导</div>
+    </div>
+
+    <div class="note danger"><span class="ico">!</span><div><b>先说清风险：</b>装机会清空"你选中的那块磁盘"。选"整盘安装"= 整块硬盘被抹掉，包括里面的 Windows 和所有文件。动手前把照片、文档、存档拷到另一块盘或网盘。台式机可以先拔掉装着 Windows 的那块硬盘的数据线，装完再插回去，这是最稳的双系统做法。</div></div>
+
+    <!-- ================= 1 ================= -->
+    <section id="s1">
+      <h2><span class="num">01</span>装机前准备</h2>
+      <p class="sub">这四样齐了再动手，能省掉九成的返工。</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><b>U 盘一支，≥8 GB，USB 3.0 更好</b><p>里面数据会被清空，先备份。杂牌扩容盘（标 64G 实际 8G）会导致写盘到一半就报错，尽量用正规品牌。</p></div></div>
+        <div class="step"><div class="n">2</div><div><b>HAOCK OS 1.0 镜像（.iso 文件）</b><p>内测期按需发放，拿到手先确认文件名是 <code>HAOCK-OS-1.0-amd64.iso</code> 这类格式，别是 .zip 压缩包。</p></div></div>
+        <div class="step"><div class="n">3</div><div><b>官方 SHA-256 校验值</b><p>发放时一并给你。校验这一步不是形式主义：镜像传坏了、被改过，装完会各种奇怪的报错。</p></div></div>
+        <div class="step"><div class="n">4</div><div><b>备份目标磁盘上的东西</b><p>尤其 C 盘桌面、下载、文档、浏览器书签、微信聊天记录（默认在 C 盘）。</p></div></div>
+      </div>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section id="s2">
+      <h2><span class="num">02</span>校验镜像（1 分钟，别跳过）</h2>
+      <p class="sub">在 Windows 上算出镜像的指纹，和官方给的对比，一模一样才继续。</p>
+      <p>按 <kbd>Win</kbd> + <kbd>X</kbd>，选「终端」或「Windows PowerShell」，把下面这行粘进去（把路径换成你自己的 .iso）：</p>
+      <pre><button class="copy" data-t="Get-FileHash "$env:USERPROFILE\Downloads\HAOCK-OS-1.0-amd64.iso" -Algorithm SHA256 | Format-List">复制</button><code>Get-FileHash "$env:USERPROFILE\Downloads\HAOCK-OS-1.0-amd64.iso" -Algorithm SHA256 | Format-List</code></pre>
+      <p>回车后会输出一串 <code>Hash : A1B2C3…</code> 的 64 位字符。把它和官方值逐字对比（大小写不敏感）：</p>
+      <table>
+        <thead><tr><th>结果</th><th>含义</th><th>怎么办</th></tr></thead>
+        <tbody>
+          <tr><td><b>完全一致</b></td><td>镜像完整、未被篡改</td><td>继续第 3 步</td></tr>
+          <tr><td><b>不一致</b></td><td>下载中断、传输损坏，或文件来源不对</td><td>重新下载；仍不一致就别装，换来源</td></tr>
+        </tbody>
+      </table>
+      <div class="note tip"><span class="ico">✓</span><div><b>小技巧：</b>校验值也常和镜像放在同一个发布页。没有校验值的内测包，直接问发放者要，别用"看着像"的版本。</div></div>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section id="s3">
+      <h2><span class="num">03</span>方案 A：Rufus 写盘</h2>
+      <p class="sub">最常用的方式，界面直接，适合只装一次的人。</p>
+      <p>到 rufus.ie 下载最新版（绿色单文件，不需要安装），双击打开，插上 U 盘，然后按图里 ①→④ 的顺序设置：</p>
+
+      <figure>
+        <svg viewBox="0 0 700 400" role="img" aria-label="Rufus 界面设置示意：设备、引导选择、分区类型、开始">
+          <defs>
+            <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#2BE0A6"/><stop offset="1" stop-color="#2E7BF6"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="700" height="400" fill="#0A1018"/>
+          <!-- 窗口 -->
+          <rect x="40" y="26" width="620" height="348" rx="10" fill="#101823" stroke="rgba(255,255,255,.14)"/>
+          <rect x="40" y="26" width="620" height="34" rx="10" fill="#161F2C"/>
+          <rect x="40" y="50" width="620" height="10" fill="#161F2C"/>
+          <text x="58" y="48" fill="#AEBDD0" font-size="12" font-family="sans-serif">Rufus 4.x — 设备与引导选择</text>
+          <circle cx="628" cy="43" r="4" fill="#FF5F57"/><circle cx="642" cy="43" r="4" fill="#6C7C92"/>
+          <!-- 行1 设备 -->
+          <text x="62" y="92" fill="#8DA0B6" font-size="11.5" font-family="sans-serif">设备</text>
+          <rect x="150" y="78" width="330" height="26" rx="6" fill="#0B131C" stroke="rgba(255,255,255,.16)"/>
+          <text x="162" y="96" fill="#E8F1FA" font-size="11.5" font-family="sans-serif">UEFI: SanDisk Ultra 14.9GB</text>
+          <rect x="490" y="78" width="120" height="26" rx="6" fill="#1A2432" stroke="rgba(255,255,255,.14)"/>
+          <text x="530" y="96" fill="#AEBDD0" font-size="11" font-family="sans-serif">选择</text>
+          <circle cx="132" cy="91" r="13" fill="url(#ac)"/>
+          <text x="132" y="96" fill="#04131a" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">1</text>
+          <!-- 行2 引导类型 -->
+          <text x="62" y="136" fill="#8DA0B6" font-size="11.5" font-family="sans-serif">引导类型</text>
+          <rect x="150" y="122" width="200" height="26" rx="6" fill="#0B131C" stroke="rgba(43,224,166,.5)"/>
+          <text x="162" y="140" fill="#2BE0A6" font-size="11.5" font-family="sans-serif">HAOCK-OS-1.0-amd64.iso</text>
+          <rect x="362" y="122" width="80" height="26" rx="6" fill="#2E7BF6"/>
+          <text x="384" y="140" fill="#fff" font-size="11" font-family="sans-serif">选择</text>
+          <text x="456" y="140" fill="#6C7C92" font-size="10.5" font-family="sans-serif">镜像文件</text>
+          <circle cx="132" cy="135" r="13" fill="url(#ac)"/>
+          <text x="132" y="140" fill="#04131a" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">2</text>
+          <!-- 行3 分区类型 -->
+          <text x="62" y="180" fill="#8DA0B6" font-size="11.5" font-family="sans-serif">分区类型</text>
+          <rect x="150" y="166" width="150" height="26" rx="6" fill="#0B131C" stroke="rgba(255,255,255,.16)"/>
+          <text x="162" y="184" fill="#E8F1FA" font-size="11.5" font-family="sans-serif">GPT</text>
+          <text x="316" y="184" fill="#6C7C92" font-size="11" font-family="sans-serif">目标系统：UEFI（非 CSM）</text>
+          <circle cx="132" cy="179" r="13" fill="url(#ac)"/>
+          <text x="132" y="184" fill="#04131a" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">3</text>
+          <!-- 行4 文件系统 -->
+          <text x="62" y="224" fill="#8DA0B6" font-size="11.5" font-family="sans-serif">文件系统</text>
+          <rect x="150" y="210" width="150" height="26" rx="6" fill="#0B131C" stroke="rgba(255,255,255,.16)"/>
+          <text x="162" y="228" fill="#E8F1FA" font-size="11.5" font-family="sans-serif">FAT32（默认）</text>
+          <text x="316" y="228" fill="#6C7C92" font-size="11" font-family="sans-serif">不要手动改成 NTFS</text>
+          <!-- 状态条 -->
+          <rect x="62" y="262" width="576" height="8" rx="4" fill="#0B131C"/>
+          <rect x="62" y="262" width="576" height="8" rx="4" fill="url(#ac)" opacity=".85"/>
+          <text x="62" y="292" fill="#6C7C92" font-size="10.5" font-family="sans-serif">状态：正在写入镜像 … 请勿拔出 U 盘</text>
+          <!-- 开始按钮 -->
+          <rect x="470" y="318" width="168" height="34" rx="8" fill="url(#ac)"/>
+          <text x="554" y="340" fill="#04131a" font-size="12.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">开始</text>
+          <circle cx="452" cy="335" r="13" fill="url(#ac)"/>
+          <text x="452" y="340" fill="#04131a" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">4</text>
+          <rect x="62" y="318" width="120" height="34" rx="8" fill="#1A2432" stroke="rgba(255,255,255,.14)"/>
+          <text x="122" y="340" fill="#AEBDD0" font-size="12" text-anchor="middle" font-family="sans-serif">关闭</text>
+        </svg>
+        <figcaption>Rufus 里只需要动四个地方：选 U 盘 → 选镜像 → 分区类型 GPT → 点开始。</figcaption>
+      </figure>
+
+      <h3>具体怎么填</h3>
+      <table>
+        <thead><tr><th>选项</th><th>选什么</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>设备</b></td><td>你插上的那支 U 盘，容量对不对要看清</td><td>选错成移动硬盘 = 移动硬盘被清空</td></tr>
+          <tr><td><b>引导类型选择</b></td><td>点「选择」挑你的 .iso，模式保持"镜像文件"</td><td>不要选 DD 模式，除非 ISO 明确要求</td></tr>
+          <tr><td><b>分区类型</b></td><td>GPT</td><td>近十年的电脑都是 UEFI，GPT 才能正常引导</td></tr>
+          <tr><td><b>目标系统</b></td><td>UEFI（非 CSM）</td><td>老机器（2012 年前）才需要 MBR + BIOS</td></tr>
+          <tr><td><b>文件系统</b></td><td>保持默认 FAT32</td><td>UEFI 固件只认 FAT 系文件系统</td></tr>
+        </tbody>
+      </table>
+
+      <p>点「开始」后会弹窗问是否以 ISO 镜像模式写入、是否允许 Rufus 下载两个小文件（ldlinux 之类），都点「是 / 确定」。写盘大约 2~6 分钟，进度满、状态变成「准备就绪」才算完。</p>
+      <div class="note"><span class="ico">!</span><div><b>写完 U 盘容量变小是正常现象</b>（比如 16G 变成 1.2G），不是盘坏了。装完想还原，回到 Rufus 选这支盘、分区类型选 MBR、点开始重建一次即可。</div></div>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section id="s4">
+      <h2><span class="num">04</span>方案 B：Ventoy 写盘（推荐长期用）</h2>
+      <p class="sub">一次装好工具，以后把 ISO 拖进去就能用，一个 U 盘放十个系统也没问题。</p>
+      <p>Ventoy 和 Rufus 的思路完全不同：它把 U 盘做成一个"引导器 + 普通文件夹"，ISO 只是文件，不用解包写入。到 ventoy.net 下载 Windows 版，解压运行 <code>Ventoy2Disk.exe</code>：</p>
+
+      <figure>
+        <svg viewBox="0 0 700 300" role="img" aria-label="Ventoy 两步：安装到 U 盘，然后把 ISO 拷进 U 盘">
+          <rect x="0" y="0" width="700" height="300" fill="#0A1018"/>
+          <!-- 左卡片 -->
+          <rect x="30" y="30" width="300" height="240" rx="12" fill="#101823" stroke="rgba(255,255,255,.12)"/>
+          <text x="52" y="60" fill="#2BE0A6" font-size="12" font-weight="bold" font-family="sans-serif">第一步 · 装工具</text>
+          <rect x="52" y="78" width="256" height="26" rx="6" fill="#0B131C" stroke="rgba(255,255,255,.14)"/>
+          <text x="64" y="96" fill="#E8F1FA" font-size="11" font-family="sans-serif">设备：E:  SanDisk 14.9GB</text>
+          <rect x="52" y="118" width="120" height="30" rx="7" fill="#2E7BF6"/>
+          <text x="112" y="138" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">安装</text>
+          <rect x="184" y="118" width="124" height="30" rx="7" fill="#1A2432" stroke="rgba(255,255,255,.14)"/>
+          <text x="246" y="138" fill="#AEBDD0" font-size="11.5" text-anchor="middle" font-family="sans-serif">升级</text>
+          <text x="52" y="176" fill="#8DA0B6" font-size="10.5" font-family="sans-serif">勾选「GPT 分区」再点安装</text>
+          <text x="52" y="198" fill="#8DA0B6" font-size="10.5" font-family="sans-serif">弹窗确认两次（会清空 U 盘）</text>
+          <text x="52" y="224" fill="#6C7C92" font-size="10.5" font-family="sans-serif">完成后 U 盘名叫 Ventoy</text>
+          <!-- 箭头 -->
+          <path d="M340 150 h22 m-7-6 7 6-7 6" stroke="#2BE0A6" stroke-width="2" fill="none"/>
+          <!-- 右卡片 -->
+          <rect x="372" y="30" width="298" height="240" rx="12" fill="#101823" stroke="rgba(255,255,255,.12)"/>
+          <text x="394" y="60" fill="#2BE0A6" font-size="12" font-weight="bold" font-family="sans-serif">第二步 · 拖 ISO 进去</text>
+          <rect x="394" y="80" width="254" height="28" rx="6" fill="#0B131C" stroke="rgba(255,255,255,.14)"/>
+          <text x="404" y="99" fill="#8DA0B6" font-size="10.5" font-family="sans-serif">此电脑 › Ventoy (E:)</text>
+          <rect x="394" y="120" width="254" height="60" rx="8" fill="rgba(43,224,166,.06)" stroke="rgba(43,224,166,.4)" stroke-dasharray="5 4"/>
+          <text x="404" y="145" fill="#2BE0A6" font-size="11" font-family="sans-serif">HAOCK-OS-1.0-amd64.iso</text>
+          <text x="404" y="166" fill="#6C7C92" font-size="10.5" font-family="sans-serif">直接拖进来，不用解压</text>
+          <text x="394" y="206" fill="#8DA0B6" font-size="10.5" font-family="sans-serif">可放多个 ISO，启动时菜单里选</text>
+          <text x="394" y="228" fill="#6C7C92" font-size="10.5" font-family="sans-serif">放完即可拔盘，无需"弹出"</text>
+        </svg>
+        <figcaption>Ventoy：先装到 U 盘，再把 ISO 拷进 U 盘根目录。以后换系统只换文件。</figcaption>
+      </figure>
+
+      <div class="two">
+        <div class="plan">
+          <div class="h"><b>Rufus</b><span class="taga">装一次</span></div>
+          <p class="dim" style="margin:0;font-size:13px">适合"只装这一台"的人，写完的 U 盘就是安装盘，不能再用回普通 U 盘（除非重建）。</p>
+          <ul><li>优点：参数少、成功率高</li><li>缺点：换系统要重新写盘</li></ul>
+        </div>
+        <div class="plan">
+          <div class="h"><b>Ventoy</b><span class="taga g">长期用</span></div>
+          <p class="dim" style="margin:0;font-size:13px">适合经常折腾、要装多台机器或想留住 U 盘日常使用的人。</p>
+          <ul><li>优点：一次装好，ISO 随拷随用</li><li>缺点：老 BIOS 机型偶有兼容问题</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section id="s5">
+      <h2><span class="num">05</span>进启动项：让电脑从 U 盘启动</h2>
+      <p class="sub">插着 U 盘开机，按对一个键，就能看到 HAOCK 的引导菜单。</p>
+      <p>把 U 盘插在<b>机箱后面的 USB 口</b>（前面的口有时供电不足），开机后<b>立刻连点</b>下面对应的按键。多数机器的启动菜单键是 F12，进固件设置是 Del 或 F2。</p>
+      <table>
+        <thead><tr><th>品牌</th><th>启动菜单键</th><th>进 BIOS 设置</th></tr></thead>
+        <tbody>
+          <tr><td>联想 / ThinkPad</td><td><kbd>F12</kbd>（部分需 <kbd>Fn</kbd>+<kbd>F12</kbd>）</td><td><kbd>F2</kbd> / 侧面小孔 Novo 键</td></tr>
+          <tr><td>戴尔</td><td><kbd>F12</kbd></td><td><kbd>F2</kbd></td></tr>
+          <tr><td>惠普</td><td><kbd>F9</kbd>（旧机型 <kbd>Esc</kbd>）</td><td><kbd>F10</kbd></td></tr>
+          <tr><td>华硕</td><td><kbd>F8</kbd> / <kbd>Esc</kbd></td><td><kbd>Del</kbd></td></tr>
+          <tr><td>宏碁 / 神舟</td><td><kbd>F12</kbd>（神舟 <kbd>F7</kbd>）</td><td><kbd>F2</kbd></td></tr>
+          <tr><td>微星 / 技嘉</td><td><kbd>F11</kbd> / <kbd>F12</kbd></td><td><kbd>Del</kbd></td></tr>
+          <tr><td>华为 / 荣耀 / 小米笔记本</td><td><kbd>F12</kbd></td><td><kbd>F2</kbd></td></tr>
+          <tr><td>三星 / 索尼</td><td><kbd>F10</kbd> / <kbd>F12</kbd>（索尼 <kbd>ASSIST</kbd>）</td><td><kbd>F2</kbd></td></tr>
+        </tbody>
+      </table>
+      <p class="dim">不确定就开机时盯着屏幕角落那行小字，通常会写 "Press F12 for Boot Menu"。</p>
+
+      <h3>Windows 太快要进不去？用这个方法</h3>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><b>按住 Shift 点「重启」</b><p>开始菜单 → 电源 → 按住 <kbd>Shift</kbd> 点重启，会进入蓝色高级选项界面。</p></div></div>
+        <div class="step"><div class="n">2</div><div><b>选「使用设备」→ 你的 U 盘</b><p>或「疑难解答 → 高级选项 → UEFI 固件设置」直接进 BIOS 改启动顺序。</p></div></div>
+      </div>
+
+      <div class="note"><span class="ico">!</span><div><b>看到 "Security Violation" 或直接回 Windows？</b>说明 Secure Boot（安全启动）拦住了未签名的引导器。进 BIOS 找到 <code>Secure Boot</code> 改成 <code>Disabled</code>，保存重启再试。装完系统后可以再打开。</div></div>
+    </section>
+
+    <!-- ================= 6 ================= -->
+    <section id="s6">
+      <h2><span class="num">06</span>分区：决定你要不要保留 Windows</h2>
+      <p class="sub">这一步选错就丢数据，所以单独用一张图说清楚两种装法的硬盘长什么样。</p>
+
+      <figure>
+        <svg viewBox="0 0 700 430" role="img" aria-label="整盘安装与双系统分区的磁盘布局对比">
+          <rect x="0" y="0" width="700" height="430" fill="#0A1018"/>
+          <!-- A 整盘 -->
+          <text x="30" y="34" fill="#E8F1FA" font-size="13" font-weight="bold" font-family="sans-serif">方案 A · 整盘安装（最简单）</text>
+          <rect x="30" y="48" width="640" height="46" rx="7" fill="#131C28" stroke="rgba(255,255,255,.14)"/>
+          <rect x="30" y="48" width="46" height="46" rx="7" fill="#2BE0A6" opacity=".85"/>
+          <text x="53" y="76" fill="#04131a" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">EFI</text>
+          <rect x="84" y="48" width="86" height="46" fill="#2E7BF6" opacity=".8"/>
+          <text x="127" y="76" fill="#fff" font-size="9.5" text-anchor="middle" font-family="sans-serif">swap</text>
+          <rect x="176" y="48" width="494" height="46" fill="#5AC8F5" opacity=".45"/>
+          <text x="423" y="76" fill="#04131a" font-size="10" font-weight="bold" text-anchor="middle" font-family="sans-serif">HAOCK 根分区 /</text>
+          <text x="30" y="114" fill="#6C7C92" font-size="10.5" font-family="sans-serif">512 MB · UEFI 引导文件　|　= 内存大小 · 休眠用　|　其余全部（建议 ≥40 GB）</text>
+          <text x="30" y="136" fill="#8DA0B6" font-size="10.5" font-family="sans-serif">结果：硬盘上只剩 HAOCK，Windows 与里面所有文件被清空（不可恢复）。</text>
+
+          <!-- 分隔 -->
+          <line x1="30" y1="164" x2="670" y2="164" stroke="rgba(255,255,255,.09)"/>
+
+          <!-- B 双系统 -->
+          <text x="30" y="196" fill="#E8F1FA" font-size="13" font-weight="bold" font-family="sans-serif">方案 B · 双系统（保留 Windows）</text>
+          <rect x="30" y="210" width="380" height="46" rx="7" fill="#1B2431" stroke="rgba(255,255,255,.14)"/>
+          <text x="220" y="238" fill="#AEBDD0" font-size="10.5" text-anchor="middle" font-family="sans-serif">已存在的 Windows 分区（C:）— 一处都不要动</text>
+          <rect x="410" y="210" width="46" height="46" fill="#2BE0A6" opacity=".85"/>
+          <text x="433" y="236" fill="#04131a" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">EFI</text>
+          <rect x="456" y="210" width="86" height="46" fill="#2E7BF6" opacity=".8"/>
+          <text x="499" y="236" fill="#fff" font-size="9.5" text-anchor="middle" font-family="sans-serif">swap</text>
+          <rect x="542" y="210" width="128" height="46" fill="#5AC8F5" opacity=".45"/>
+          <text x="606" y="236" fill="#04131a" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">/ （HAOCK）</text>
+          <text x="30" y="276" fill="#6C7C92" font-size="10.5" font-family="sans-serif">先腾出 80~100 GB 未分配空间：Win 磁盘管理 → 右键 C 盘 → 压缩卷</text>
+          <text x="30" y="298" fill="#8DA0B6" font-size="10.5" font-family="sans-serif">安装时只把「空闲空间」划给 HAOCK，别碰带 Windows 标记的分区。</text>
+
+          <!-- 警告框 -->
+          <rect x="30" y="318" width="640" height="76" rx="10" fill="rgba(255,92,92,.08)" stroke="rgba(255,92,92,.34)"/>
+          <text x="48" y="342" fill="#FF9A9A" font-size="11" font-weight="bold" font-family="sans-serif">⚠ 三块绝对不能删的分区</text>
+          <text x="48" y="364" fill="#FFD3D3" font-size="10.5" font-family="sans-serif">Windows 的「系统保留 / EFI / 恢复」分区、以及标着 BitLocker 的分区。删了它们，</text>
+          <text x="48" y="384" fill="#FFD3D3" font-size="10.5" font-family="sans-serif">Windows 直接起不来，且 BitLocker 恢复密钥可能找不回 → 数据永久锁死。</text>
+        </svg>
+        <figcaption>整盘装 = 一块盘全给 HAOCK；双系统 = 只把"未分配空间"给 HAOCK，Windows 分区一律不碰。</figcaption>
+      </figure>
+
+      <h3>装双系统的正确顺序</h3>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><b>先在 Windows 里压缩出空闲空间</b><p>此电脑右键 → 管理 → 磁盘管理 → 右键 C 盘 → 压缩卷，压缩出 80~100 GB。Windows 会留下"未分配"区域。</p></div></div>
+        <div class="step"><div class="n">2</div><div><b>安装时选手动分区</b><p>进安装器分区步骤，只选中那块"空闲"区域，新建 EFI 512 MB、swap（=内存大小）、剩余给 /。</p></div></div>
+        <div class="step"><div class="n">3</div><div><b>引导装在已有的 EFI 分区里</b><p>安装器会让你选"引导器装在哪"：选那块已存在的 Windows EFI 分区（通常是第一块盘的 100~300 MB 小分区），不要新建第二个 EFI。</p></div></div>
+        <div class="step"><div class="n">4</div><div><b>装完开机菜单里两个系统都能选</b><p>看到 HAOCK 与 Windows Boot Manager 两条，分别能进就成功了。想改默认启动顺序，可以在 HAOCK 里改引导配置。</p></div></div>
+      </div>
+
+      <div class="note tip"><span class="ico">✓</span><div><b>最保险的做法：</b>台式机把装 Windows 的那块硬盘的 SATA 线拔掉，装完 HAOCK 再插回去。物理断开，比任何分区操作都安全。</div></div>
+    </section>
+
+    <!-- ================= 7 ================= -->
+    <section id="s7">
+      <h2><span class="num">07</span>首次开机：从引导菜单到桌面</h2>
+      <p class="sub">装完重启，拔掉 U 盘，跟着向导走完这几屏就进桌面了。</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><b>看到 HAOCK 引导菜单</b><p>直接回车选第一项「Start HAOCK OS」。不要选 "Install in text mode" 之类，除非图形界面起不来。</p></div></div>
+        <div class="step"><div class="n">2</div><div><b>语言与时区</b><p>简体中文，时区上海（UTC+8），键盘布局选「汉语 - 拼音」。</p></div></div>
+        <div class="step"><div class="n">3</div><div><b>创建你的账号</b><p>输入用户名和密码，<b>记在纸上</b>。这个密码是登录和 sudo 提权共用的，忘了只能重装。</p></div></div>
+        <div class="step"><div class="n">4</div><div><b>选桌面风格</b><p>向导最后让你选 Windows 风或 macOS 风，随便选，进系统后在设置里能随时切换。</p></div></div>
+        <div class="step"><div class="n">5</div><div><b>进桌面，先做三件事</b><p>连上网 → 打开「系统更新」跑一次 → 在设置里确认时间已自动同步。这三步能避免后面九成的奇怪问题。</p></div></div>
+      </div>
+
+      <h3>装完后必查的清单</h3>
+      <table>
+        <thead><tr><th>检查项</th><th>怎么验</th><th>不合格怎么办</th></tr></thead>
+        <tbody>
+          <tr><td>能上网</td><td>打开浏览器访问任意网站</td><td>无线网卡没驱动 → 先插网线，或换 USB 网卡</td></tr>
+          <tr><td>有声音</td><td>设置 → 声音，点一下测试音</td><td>声卡未识别，报型号等驱动更新</td></tr>
+          <tr><td>分辨率正常</td><td>设置 → 显示，看是不是推荐值</td><td>显卡驱动缺失，先看是否可切换开源驱动</td></tr>
+          <tr><td>能关机重启</td><td>正常关机，再开机</td><td>卡在引导 → 回 BIOS 检查启动顺序</td></tr>
+          <tr><td>时间对得上</td><td>和手机比一下</td><td>双系统时间差 8 小时是时区设置问题，不是系统坏了</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ================= 8 ================= -->
+    <section id="s8">
+      <h2><span class="num">08</span>故障排查：六个最常见的问题</h2>
+      <p class="sub">按"现象 → 原因 → 处理"对号入座。</p>
+      <table>
+        <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>开机直接进 Windows，看不到 U 盘</b></td>
+            <td>启动顺序没改，或 U 盘不是 UEFI 方式写入</td>
+            <td>进 BIOS 把 USB 调到第一位；确认 Rufus 分区类型选的是 GPT</td>
+          </tr>
+          <tr>
+            <td><b>报 Security Violation / 红屏一行英文</b></td>
+            <td>Secure Boot 拒绝未签名引导器</td>
+            <td>BIOS 里把 Secure Boot 设为 Disabled，装完可再开</td>
+          </tr>
+          <tr>
+            <td><b>卡在黑屏或 "nouveau" 一堆日志</b></td>
+            <td>NVIDIA 显卡在开源驱动下起不来图形界面</td>
+            <td>引导菜单按 <kbd>e</kbd> 编辑启动项，在 <code>linux</code> 那行末尾加 <code>nomodeset</code>，<kbd>F10</kbd> 启动</td>
+          </tr>
+          <tr>
+            <td><b>安装到一半说磁盘空间不足 / 无法创建分区</b></td>
+            <td>磁盘是 MBR 分区表但按 UEFI 安装，或分区表有残留</td>
+            <td>整盘安装前先把磁盘转成 GPT；双系统则确认已压缩出"未分配"空间</td>
+          </tr>
+          <tr>
+            <td><b>装完重启又回到安装界面</b></td>
+            <td>U 盘还插着，或引导器没写进硬盘</td>
+            <td>拔 U 盘重启；若仍如此，重新安装并在"引导器位置"选硬盘的 EFI 分区</td>
+          </tr>
+          <tr>
+            <td><b>双系统装完 Windows 进不去了</b></td>
+            <td>Windows 的 EFI 引导文件被覆盖或分区被动过</td>
+            <td>用 Windows 安装 U 盘进修复 → 启动修复；数据还在，别慌，也别急着格式化</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note danger"><span class="ico">!</span><div><b>遇到不认识的东西，先停手。</b>尤其是提示"是否格式化"、"是否删除分区"、"是否清除 BitLocker" — 这三类弹窗点错就是不可逆的数据损失。截图发出来问，比猜着点安全得多。</div></div>
+
+      <h3>还需要帮忙？</h3>
+      <p class="dim">报问题时带上这三样，能省掉一半来回：① 电脑型号与年份 ② 卡在哪一步（截图）③ 屏幕上完整的报错文字。内测镜像的问题，同样这三样最快定位。</p>
+    </section>
+
+    <footer>
+      <div class="w">
+        <div>HAOCK OS 装机图文教程 · 适用于 1.0（amd64）<br>本页图示为操作示意，实际界面以你拿到的版本为准。</div>
+        <div>© 2026 HAOCK</div>
+      </div>
+    </footer>
+  </article>
+</div>
+
+<script>
+/* 代码块复制 */
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.getAttribute('data-t');
+    navigator.clipboard.writeText(t).then(function(){
+      b.textContent = '已复制';
+      setTimeout(function(){ b.textContent = '复制'; }, 1600);
+    });
+  });
+});
+
+/* 目录高亮 */
+var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+function onScroll(){
+  var y = window.scrollY + 120, idx = 0;
+  secs.forEach(function(s, i){ if(s && s.offsetTop <= y) idx = i; });
+  links.forEach(function(a, i){ a.classList.toggle('on', i === idx); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+</script>
+</body>
+</html>
