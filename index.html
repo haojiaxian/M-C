@@ -315,6 +315,19 @@
   #lbbody.hide, #pvpbody.hide, #bwbody.hide { display:none; }
   @media (max-width:660px){ .lbrow{flex-wrap:wrap} .lba{width:100%;justify-content:flex-end} }
   #servers, #online, #pvpservers, #bedwarsservers { scroll-margin-top:86px; }
+  /* 聊天室里的图片与文件 */
+  .msg .cimg { display:block; margin:7px 0 2px; max-width:min(320px,72%); border:1px solid rgba(255,255,255,.14); border-radius:8px; cursor:zoom-in; background:#0c1118; }
+  .msg .cimg.big { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); max-width:92vw; max-height:88vh; z-index:9999; cursor:zoom-out; box-shadow:0 20px 60px rgba(0,0,0,.7); }
+  .filecard { display:flex; align-items:center; gap:9px; margin:7px 0 2px; padding:8px 11px; max-width:min(360px,84%);
+    background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.12); border-radius:8px; }
+  .filecard .fi { width:30px; height:34px; flex:0 0 auto; border-radius:4px; background:linear-gradient(180deg,#3a4a60,#243244);
+    color:#cfe4ff; font:600 10px/34px system-ui; text-align:center; letter-spacing:.02em; }
+  .filecard .fn { font-size:12.5px; color:#e9eef4; word-break:break-all; }
+  .filecard .fs { font-size:11px; color:#8794a4; margin-top:1px; }
+  .filecard a { margin-left:auto; flex:0 0 auto; font-size:12px; color:#8ce39b; text-decoration:none;
+    border:1px solid rgba(140,227,155,.45); border-radius:5px; padding:3px 9px; }
+  .filecard a:hover { background:rgba(140,227,155,.12); }
+
 
   /* 名字账户 · 我的主页 */
   .acctabs { display:flex; gap:8px; margin:10px 0 14px; }
@@ -1341,6 +1354,10 @@
       <div class="chat" id="chat"></div>
       <div class="mprow">
         <input id="mpmsg" class="mpin" placeholder="说点什么…（回车发送）" maxlength="200" onkeydown="if(event.key==='Enter')mpSend()">
+        <input type="file" id="mpimg" accept="image/*" style="display:none" onchange="mpSendImg(this)">
+        <input type="file" id="mpfile" style="display:none" onchange="mpSendFile(this)">
+        <button class="go ghost" onclick="document.getElementById('mpimg').click()" style="padding:9px 12px;font-size:13px" title="发图片，自动压缩到 200KB 以内">图片</button>
+        <button class="go ghost" onclick="document.getElementById('mpfile').click()" style="padding:9px 12px;font-size:13px" title="发文件，单个不超过 1.5MB">文件</button>
         <button class="go" onclick="mpSend()" style="padding:9px 22px;font-size:13px">发送</button>
         <button class="go ghost" onclick="mpInvite()" style="padding:9px 16px;font-size:13px">带人进我的世界</button>
       </div>
@@ -1728,7 +1745,7 @@
 
 <footer>
     本地版：双击本文件即可打开，不需要联网。<br>
-    页面里的游戏客户端来自 Eaglercraft（浏览器版 Minecraft 项目），仅供个人离线体验。<br><a href="https://haojiaxian.github.io/Hao/" title="Hao 官方站">Hao 官方站</a> · HKC 团队全部作品与软件（实用、无捆绑、无广告、免费）
+    页面里的游戏客户端来自 Eaglercraft（浏览器版 Minecraft 项目），仅供个人离线体验。<br><a href="https://haojiaxian.github.io/Hao/" title="Hao 官方站">Hao 官方站</a> · <a href="vs.html" title="和 MCJS 的三项对比">对比 MCJS（版本 / 性能 / 功能）</a> · HKC 团队全部作品与软件（实用、无捆绑、无广告、免费）
   </footer>
 
 </div>
@@ -2579,6 +2596,28 @@
     if (topic !== T_ROOM(me.room)) return;
     if (m.t === 'c') { line(m.nick || '玩家', m.text || ''); return; }
     if (m.t === 'i') { inviteCard(m); return; }
+    if (m.t === 'img') {
+      if (m.src && /^data:image\//.test(m.src)) showImg(m.nick || '玩家', m.src);
+      return;
+    }
+    if (m.t === 'file') {
+      if (!m.fid || m.parts > 400) return;
+      var card = showFile(m.nick || '玩家', m);
+      var slot = { meta: m, chunks: [], got: 0, link: card };
+      inbox[m.fid] = slot;
+      setTimeout(function () { delete inbox[m.fid]; }, 120000);
+      return;
+    }
+    if (m.t === 'fc') {
+      var b = inbox[m.fid];
+      if (!b || typeof m.i !== 'number') return;
+      if (b.chunks[m.i]) return;
+      b.chunks[m.i] = m.d || '';
+      b.got++;
+      if (b.link) b.link.a.textContent = '接收中 ' + b.got + '/' + b.meta.parts;
+      if (b.got >= b.meta.parts) finishFile(b);
+      return;
+    }
   }
 
   function paintCount() {
@@ -2671,6 +2710,149 @@
     clearTimeout(el._t);
     el._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
   }
+
+  /* ===== 聊天室发图片 / 发文件 ===== */
+  var MAXFILE = 1.5 * 1024 * 1024;
+  var CHUNK_CHARS = 32768;          /* 每包 32KB base64（原始约 24KB） */
+  var inbox = {};                   /* fid -> { meta, chunks[], got, link } */
+
+  function shell(who, cls) {
+    var box = $('chat'); if (!box) return null;
+    var div = document.createElement('div');
+    div.className = 'msg' + (cls ? ' ' + cls : '');
+    var w = document.createElement('span');
+    w.className = 'who';
+    w.textContent = who;
+    div.appendChild(w);
+    box.appendChild(div);
+    while (box.children.length > 120) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function human(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(0) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+
+  function showImg(who, src, cls) {
+    var div = shell(who, cls); if (!div) return;
+    var im = document.createElement('img');
+    im.className = 'cimg';
+    im.src = src;
+    im.alt = '图片';
+    im.onclick = function () { im.classList.toggle('big'); };
+    div.appendChild(im);
+  }
+
+  function showFile(who, meta, cls) {
+    var div = shell(who, cls); if (!div) return null;
+    var card = document.createElement('div');
+    card.className = 'filecard';
+    var fi = document.createElement('div');
+    fi.className = 'fi';
+    var ext = (meta.name || '').split('.').pop().slice(0, 4).toUpperCase();
+    fi.textContent = ext || 'FILE';
+    var info = document.createElement('div');
+    var fn = document.createElement('div'); fn.className = 'fn'; fn.textContent = meta.name || '文件';
+    var fs = document.createElement('div'); fs.className = 'fs'; fs.textContent = human(meta.size || 0);
+    info.appendChild(fn); info.appendChild(fs);
+    var a = document.createElement('a');
+    a.textContent = '接收中 0/' + (meta.parts || 1);
+    a.style.opacity = '.65';
+    a.onclick = function (e) { if (!a.href) e.preventDefault(); };
+    card.appendChild(fi); card.appendChild(info); card.appendChild(a);
+    div.appendChild(card);
+    return { div: div, a: a, fs: fs };
+  }
+
+  function b64ToBlob(b64, mime) {
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime || 'application/octet-stream' });
+  }
+
+  function finishFile(box) {
+    try {
+      var meta = box.meta;
+      var blob = b64ToBlob(box.chunks.join(''), meta.mime);
+      var url = URL.createObjectURL(blob);
+      box.link.a.textContent = '下载';
+      box.link.a.style.opacity = '1';
+      box.link.a.href = url;
+      box.link.a.download = meta.name || 'file';
+      box.link.fs.textContent = human(blob.size) + ' · 已收完';
+    } catch (e) {
+      box.link.a.textContent = '接收失败';
+    }
+    delete inbox[box.meta.fid];
+  }
+
+  window.mpSendImg = function (input) {
+    var f = input.files && input.files[0];
+    input.value = '';
+    if (!f) return;
+    if (!connected) { toast('还没连上大厅，等一下再发'); return; }
+    if (!/^image\//.test(f.type)) { toast('这不是图片文件'); return; }
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var max = 1280, w = img.width, h = img.height;
+      if (w > max || h > max) { var s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      var q = 0.72, data = cv.toDataURL('image/jpeg', q);
+      while (data.length > 190 * 1024 && q > 0.34) { q -= 0.1; data = cv.toDataURL('image/jpeg', q); }
+      URL.revokeObjectURL(url);
+      if (data.length > 300 * 1024) { toast('这张图压不下来，换张小点的'); return; }
+      pub(T_ROOM(me.room), { t: 'img', id: me.id, nick: me.nick, src: data });
+      showImg(me.nick, data, 'me');
+      toast('图片已发出（' + Math.round(data.length / 1024) + ' KB）');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('这张图读不出来'); };
+    img.src = url;
+  };
+
+  window.mpSendFile = function (input) {
+    var f = input.files && input.files[0];
+    input.value = '';
+    if (!f) return;
+    if (!connected) { toast('还没连上大厅，等一下再发'); return; }
+    if (f.size > MAXFILE) { toast('文件 ' + human(f.size) + '，单个最多 1.5MB'); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var b64 = String(rd.result).split(',')[1] || '';
+      var fid = 'f' + Math.random().toString(36).slice(2, 8);
+      var parts = Math.max(1, Math.ceil(b64.length / CHUNK_CHARS));
+      var meta = {
+        t: 'file', id: me.id, nick: me.nick, fid: fid,
+        name: f.name, size: f.size, mime: f.type || 'application/octet-stream', parts: parts
+      };
+      pub(T_ROOM(me.room), meta);
+      var card = showFile(me.nick, meta, 'me');
+      if (card) { card.a.textContent = '发送中 0/' + parts; card.a.style.opacity = '.7'; }
+      var i = 0;
+      (function next() {
+        if (i >= parts) {
+          if (card) {
+            card.a.href = URL.createObjectURL(f);
+            card.a.download = meta.name;
+            card.a.textContent = '下载';
+            card.a.style.opacity = '1';
+          }
+          toast('文件已发出：' + meta.name);
+          return;
+        }
+        var d = b64.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS);
+        pub(T_ROOM(me.room), { t: 'fc', id: me.id, fid: fid, i: i, d: d });
+        if (card) card.a.textContent = '发送中 ' + (i + 1) + '/' + parts;
+        i++;
+        setTimeout(next, 90);
+      })();
+    };
+    rd.readAsDataURL(f);
+  };
 
   /* ---- 对外接口 ---- */
   window.mpSend = function () {
