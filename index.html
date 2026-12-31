@@ -327,6 +327,21 @@
   .filecard a { margin-left:auto; flex:0 0 auto; font-size:12px; color:#8ce39b; text-decoration:none;
     border:1px solid rgba(140,227,155,.45); border-radius:5px; padding:3px 9px; }
   .filecard a:hover { background:rgba(140,227,155,.12); }
+  /* 聊天室：照片 / 视频 / 文件 卡片（进度条 + 内嵌播放） */
+  .mcard { margin:7px 0 2px; padding:9px 11px; max-width:min(380px,86%); background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.12); border-radius:9px; }
+  .mcard .mch { font-size:12.5px; color:#e9eef4; word-break:break-all; }
+  .mcard .prog { height:5px; margin:8px 0 6px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .mcard .prog i { display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,#79c437,#8fd3ff); transition:width .18s linear; }
+  .mcard .mcs { font-size:11.5px; color:#8794a4; }
+  .mcard .dl { display:inline-block; margin-top:7px; font-size:12px; color:#8ce39b; text-decoration:none;
+    border:1px solid rgba(140,227,155,.45); border-radius:5px; padding:3px 9px; }
+  .mcard .dl:hover { background:rgba(140,227,155,.12); }
+  .msg .cvid { display:block; margin:7px 0 2px; width:min(320px,80%); max-height:260px; border-radius:8px;
+    background:#0c1118; border:1px solid rgba(255,255,255,.14); }
+  .chat.drop { border-color:#79c437; box-shadow:0 0 0 2px rgba(121,196,55,.25) inset; }
+  .chat.drop::after { content:'松手就发出去'; display:block; text-align:center; color:#9ee36a; font-size:12px; padding:6px; }
 
 
   /* 名字账户 · 我的主页 */
@@ -1353,14 +1368,17 @@
       <div class="mprooms" id="mprooms"></div>
       <div class="chat" id="chat"></div>
       <div class="mprow">
-        <input id="mpmsg" class="mpin" placeholder="说点什么…（回车发送）" maxlength="200" onkeydown="if(event.key==='Enter')mpSend()">
+        <input id="mpmsg" class="mpin" placeholder="说点什么…（回车发送，也能直接粘贴截图）" maxlength="200" onkeydown="if(event.key==='Enter')mpSend()">
         <input type="file" id="mpimg" accept="image/*" style="display:none" onchange="mpSendImg(this)">
-        <input type="file" id="mpfile" style="display:none" onchange="mpSendFile(this)">
-        <button class="go ghost" onclick="document.getElementById('mpimg').click()" style="padding:9px 12px;font-size:13px" title="发图片，自动压缩到 200KB 以内">图片</button>
-        <button class="go ghost" onclick="document.getElementById('mpfile').click()" style="padding:9px 12px;font-size:13px" title="发文件，单个不超过 1.5MB">文件</button>
+        <input type="file" id="mpvid" accept="video/*" style="display:none" onchange="mpSendMedia(this,'video')">
+        <input type="file" id="mpfile" multiple style="display:none" onchange="mpSendMedia(this)">
+        <button class="go ghost" onclick="document.getElementById('mpimg').click()" style="padding:9px 12px;font-size:13px" title="发照片：太大自动压缩，聊天里直接看">照片</button>
+        <button class="go ghost" onclick="document.getElementById('mpvid').click()" style="padding:9px 12px;font-size:13px" title="发视频：8MB 以内，聊天里直接播放">视频</button>
+        <button class="go ghost" onclick="document.getElementById('mpfile').click()" style="padding:9px 12px;font-size:13px" title="发文件：单个 8MB 以内，可多选">文件</button>
         <button class="go" onclick="mpSend()" style="padding:9px 22px;font-size:13px">发送</button>
         <button class="go ghost" onclick="mpInvite()" style="padding:9px 16px;font-size:13px">带人进我的世界</button>
       </div>
+      <div class="mptip" style="margin-top:6px">照片 / 视频 / 文件可以直接<b>拖进聊天框</b>，也可以在里面按 <b>Ctrl+V</b> 粘贴截图，单个最大 <b>8MB</b>。</div>
     </div>
   </section>
 
@@ -2600,24 +2618,9 @@
       if (m.src && /^data:image\//.test(m.src)) showImg(m.nick || '玩家', m.src);
       return;
     }
-    if (m.t === 'file') {
-      if (!m.fid || m.parts > 400) return;
-      var card = showFile(m.nick || '玩家', m);
-      var slot = { meta: m, chunks: [], got: 0, link: card };
-      inbox[m.fid] = slot;
-      setTimeout(function () { delete inbox[m.fid]; }, 120000);
-      return;
-    }
-    if (m.t === 'fc') {
-      var b = inbox[m.fid];
-      if (!b || typeof m.i !== 'number') return;
-      if (b.chunks[m.i]) return;
-      b.chunks[m.i] = m.d || '';
-      b.got++;
-      if (b.link) b.link.a.textContent = '接收中 ' + b.got + '/' + b.meta.parts;
-      if (b.got >= b.meta.parts) finishFile(b);
-      return;
-    }
+    if (m.t === 'file') { onFileMeta(m); return; }
+    if (m.t === 'fc') { onFileChunk(m); return; }
+    if (m.t === 'fr') { onResend(m); return; }
   }
 
   function paintCount() {
@@ -2711,10 +2714,12 @@
     el._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
   }
 
-  /* ===== 聊天室发图片 / 发文件 ===== */
-  var MAXFILE = 1.5 * 1024 * 1024;
-  var CHUNK_CHARS = 32768;          /* 每包 32KB base64（原始约 24KB） */
-  var inbox = {};                   /* fid -> { meta, chunks[], got, link } */
+  /* ===== 聊天室发照片 / 视频 / 文件（拖进去、粘贴、点按钮都行） ===== */
+  var MAXFILE = 8 * 1024 * 1024;    /* 单个最大 8MB */
+  var CHUNK_CHARS = 49152;          /* 每包 48KB base64（原始约 36KB） */
+  var GAP = 26;                     /* 包间隔 ms */
+  var inbox = {};                   /* 接收槽 fid -> { meta, chunks[], got, card } */
+  var outbox = {};                  /* 发送缓存 fid -> { b64, meta } */
 
   function shell(who, cls) {
     var box = $('chat'); if (!box) return null;
@@ -2747,24 +2752,49 @@
   }
 
   function showFile(who, meta, cls) {
+    return mediaCard(who, meta, cls);
+  }
+
+  function mediaCard(who, meta, cls) {
     var div = shell(who, cls); if (!div) return null;
-    var card = document.createElement('div');
-    card.className = 'filecard';
-    var fi = document.createElement('div');
-    fi.className = 'fi';
-    var ext = (meta.name || '').split('.').pop().slice(0, 4).toUpperCase();
-    fi.textContent = ext || 'FILE';
-    var info = document.createElement('div');
-    var fn = document.createElement('div'); fn.className = 'fn'; fn.textContent = meta.name || '文件';
-    var fs = document.createElement('div'); fs.className = 'fs'; fs.textContent = human(meta.size || 0);
-    info.appendChild(fn); info.appendChild(fs);
-    var a = document.createElement('a');
-    a.textContent = '接收中 0/' + (meta.parts || 1);
-    a.style.opacity = '.65';
-    a.onclick = function (e) { if (!a.href) e.preventDefault(); };
-    card.appendChild(fi); card.appendChild(info); card.appendChild(a);
-    div.appendChild(card);
-    return { div: div, a: a, fs: fs };
+    var k = meta.kind || 'file';
+    var tag = k === 'img' ? '照片' : k === 'video' ? '视频' : '文件';
+    var wrap = document.createElement('div'); wrap.className = 'mcard';
+    var head = document.createElement('div'); head.className = 'mch';
+    head.textContent = tag + ' · ' + (meta.name || '') + ' · ' + human(meta.size || 0);
+    var prog = document.createElement('div'); prog.className = 'prog';
+    var bar = document.createElement('i'); prog.appendChild(bar);
+    var st = document.createElement('div'); st.className = 'mcs'; st.textContent = '准备中…';
+    wrap.appendChild(head); wrap.appendChild(prog); wrap.appendChild(st);
+    div.appendChild(wrap);
+    return {
+      div: div, wrap: wrap, prog: prog, bar: bar, st: st, meta: meta,
+      progress: function (got, total, label) {
+        bar.style.width = Math.max(0, Math.min(100, got / Math.max(1, total) * 100)) + '%';
+        if (label) st.textContent = label;
+      },
+      done: function (blob) {
+        prog.style.display = 'none';
+        var url = URL.createObjectURL(blob);
+        if (k === 'img') {
+          var im = document.createElement('img');
+          im.className = 'cimg'; im.src = url; im.alt = meta.name || '照片';
+          im.onclick = function () { im.classList.toggle('big'); };
+          wrap.appendChild(im);
+        } else if (k === 'video') {
+          var v = document.createElement('video');
+          v.className = 'cvid'; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+          v.src = url; wrap.appendChild(v);
+        }
+        var a = document.createElement('a');
+        a.className = 'dl'; a.href = url;
+        a.download = meta.name || ((k === 'img' ? 'photo' : k === 'video' ? 'video' : 'file') + '-' + Date.now());
+        a.textContent = k === 'img' ? '保存原图' : k === 'video' ? '保存视频' : '下载';
+        wrap.appendChild(a);
+        st.textContent = human(blob.size) + ' · 已收完';
+      },
+      fail: function (t) { prog.style.display = 'none'; st.textContent = t; }
+    };
   }
 
   function b64ToBlob(b64, mime) {
@@ -2773,86 +2803,209 @@
     return new Blob([u8], { type: mime || 'application/octet-stream' });
   }
 
-  function finishFile(box) {
-    try {
-      var meta = box.meta;
-      var blob = b64ToBlob(box.chunks.join(''), meta.mime);
-      var url = URL.createObjectURL(blob);
-      box.link.a.textContent = '下载';
-      box.link.a.style.opacity = '1';
-      box.link.a.href = url;
-      box.link.a.download = meta.name || 'file';
-      box.link.fs.textContent = human(blob.size) + ' · 已收完';
-    } catch (e) {
-      box.link.a.textContent = '接收失败';
+  function hash8(s) {
+    var h = 5381, i;
+    for (i = 0; i < s.length; i += 31) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    h = ((h * 33) ^ s.length) >>> 0;
+    return h.toString(36);
+  }
+
+  var sendQ = [], sending = false;
+
+  function kindOf(f, force) {
+    if (force) return force;
+    if (/^image\//.test(f.type)) return 'img';
+    if (/^video\//.test(f.type)) return 'video';
+    return 'file';
+  }
+
+  function queueSend(f, force) {
+    if (!f) return;
+    if (!connected) { toast('还没连上大厅，等一下再发'); return; }
+    if (f.size > MAXFILE) {
+      toast('「' + (f.name || '这个文件') + '」' + human(f.size) + '，单个最大 8MB，先压一下再发');
+      return;
     }
-    delete inbox[box.meta.fid];
+    sendQ.push({ f: f, kind: kindOf(f, force) });
+    pump();
+  }
+
+  function pump() {
+    if (sending || !sendQ.length) return;
+    sending = true;
+    var it = sendQ.shift();
+    sendOne(it.f, it.kind, function () { sending = false; setTimeout(pump, 120); });
+  }
+
+  function sendOne(f, kind, cb) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var b64 = String(rd.result).split(',')[1] || '';
+      if (!b64) { toast('这个文件读不出来'); cb(); return; }
+      var fid = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      var parts = Math.max(1, Math.ceil(b64.length / CHUNK_CHARS));
+      var meta = {
+        t: 'file', id: me.id, nick: me.nick, fid: fid, kind: kind,
+        name: f.name || (kind === 'img' ? '照片' : kind === 'video' ? '视频' : '文件'),
+        size: f.size, mime: f.type || 'application/octet-stream',
+        parts: parts, h: hash8(b64)
+      };
+      outbox[fid] = { b64: b64, meta: meta, t: Date.now() };
+      setTimeout(function () { delete outbox[fid]; }, 300000);
+      var card = mediaCard(me.nick, meta, 'me');
+      pub(T_ROOM(me.room), meta);
+      var i = 0, t0 = Date.now();
+      (function next() {
+        if (i >= parts) {
+          if (card) card.done(f);
+          toast((kind === 'img' ? '照片' : kind === 'video' ? '视频' : '文件') + '已发出');
+          cb();
+          return;
+        }
+        pub(T_ROOM(me.room), { t: 'fc', id: me.id, fid: fid, i: i, d: b64.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS) });
+        i++;
+        if (card) {
+          var sec = Math.max(0.2, (Date.now() - t0) / 1000);
+          var kbs = i * CHUNK_CHARS * 0.75 / 1024 / sec;
+          card.progress(i, parts, '发送中 ' + Math.round(i / parts * 100) + '% · ' + kbs.toFixed(0) + ' KB/s');
+        }
+        setTimeout(next, GAP);
+      })();
+    };
+    rd.onerror = function () { toast('这个文件读不出来'); cb(); };
+    rd.readAsDataURL(f);
+  }
+
+  function onFileMeta(m) {
+    if (!m.fid || m.parts > 600) return;
+    if (inbox[m.fid]) return;
+    var card = mediaCard(m.nick || '玩家', m);
+    var slot = { meta: m, chunks: [], got: 0, card: card, retry: 0 };
+    inbox[m.fid] = slot;
+    if (card) card.progress(0, m.parts, '接收中 0%');
+    slot.timer = setTimeout(function () { if (inbox[m.fid]) askResend(slot); }, 45000);
+  }
+
+  function askResend(slot) {
+    var miss = [], i;
+    for (i = 0; i < slot.meta.parts; i++) if (!slot.chunks[i]) miss.push(i);
+    if (!miss.length) return;
+    if (slot.retry >= 2) {
+      if (slot.card) slot.card.fail('没接完（对方可能掉线了），让他重发一次');
+      delete inbox[slot.meta.fid];
+      return;
+    }
+    slot.retry++;
+    if (slot.card) slot.card.progress(slot.got, slot.meta.parts, '缺 ' + miss.length + ' 段，正在补收…');
+    pub(T_ROOM(me.room), { t: 'fr', id: me.id, to: slot.meta.id, fid: slot.meta.fid, miss: miss.slice(0, 300) });
+  }
+
+  function onFileChunk(m) {
+    var b = inbox[m.fid];
+    if (!b || typeof m.i !== 'number') return;
+    if (b.chunks[m.i]) return;
+    b.chunks[m.i] = m.d || '';
+    b.got++;
+    if (b.card) b.card.progress(b.got, b.meta.parts, '接收中 ' + Math.round(b.got / b.meta.parts * 100) + '%');
+    if (b.got >= b.meta.parts) finishInbox(b);
+  }
+
+  function finishInbox(b) {
+    clearTimeout(b.timer);
+    var meta = b.meta;
+    try {
+      var b64 = b.chunks.join('');
+      if (meta.h && hash8(b64) !== meta.h) {
+        b.chunks = []; b.got = 0;
+        askResend(b);
+        return;
+      }
+      var blob = b64ToBlob(b64, meta.mime);
+      if (b.card) b.card.done(blob);
+    } catch (e) {
+      if (b.card) b.card.fail('接收失败，让对方重发');
+    }
+    delete inbox[meta.fid];
+  }
+
+  function onResend(m) {
+    if (m.to !== me.id) return;
+    var o = outbox[m.fid]; if (!o) return;
+    var list = (m.miss && m.miss.length) ? m.miss : null;
+    if (!list) return;
+    var k = 0;
+    (function sendNext() {
+      if (k >= list.length) return;
+      var i = list[k++];
+      var d = o.b64.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS);
+      if (d) pub(T_ROOM(me.room), { t: 'fc', id: me.id, fid: m.fid, i: i, d: d });
+      setTimeout(sendNext, GAP);
+    })();
   }
 
   window.mpSendImg = function (input) {
     var f = input.files && input.files[0];
     input.value = '';
     if (!f) return;
-    if (!connected) { toast('还没连上大厅，等一下再发'); return; }
-    if (!/^image\//.test(f.type)) { toast('这不是图片文件'); return; }
+    if (!/^image\//.test(f.type)) { toast('这不是照片文件'); return; }
+    if (f.size <= MAXFILE) { queueSend(f, 'img'); return; }
     var url = URL.createObjectURL(f), img = new Image();
     img.onload = function () {
-      var max = 1280, w = img.width, h = img.height;
+      var max = 1600, w = img.width, h = img.height;
       if (w > max || h > max) { var s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(img, 0, 0, w, h);
-      var q = 0.72, data = cv.toDataURL('image/jpeg', q);
-      while (data.length > 190 * 1024 && q > 0.34) { q -= 0.1; data = cv.toDataURL('image/jpeg', q); }
       URL.revokeObjectURL(url);
-      if (data.length > 300 * 1024) { toast('这张图压不下来，换张小点的'); return; }
-      pub(T_ROOM(me.room), { t: 'img', id: me.id, nick: me.nick, src: data });
-      showImg(me.nick, data, 'me');
-      toast('图片已发出（' + Math.round(data.length / 1024) + ' KB）');
+      var q = 0.82;
+      (function tryJpeg() {
+        cv.toBlob(function (blob) {
+          if (!blob) { toast('这张照片压不下来'); return; }
+          if (blob.size > MAXFILE * 0.9 && q > 0.4) { q -= 0.12; tryJpeg(); return; }
+          var g = new File([blob], (f.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+          queueSend(g, 'img');
+        }, 'image/jpeg', q);
+      })();
     };
-    img.onerror = function () { URL.revokeObjectURL(url); toast('这张图读不出来'); };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('这张照片读不出来'); };
     img.src = url;
   };
 
-  window.mpSendFile = function (input) {
-    var f = input.files && input.files[0];
+  window.mpSendMedia = function (input, force) {
+    var fs = input.files ? Array.prototype.slice.call(input.files) : [];
     input.value = '';
-    if (!f) return;
-    if (!connected) { toast('还没连上大厅，等一下再发'); return; }
-    if (f.size > MAXFILE) { toast('文件 ' + human(f.size) + '，单个最多 1.5MB'); return; }
-    var rd = new FileReader();
-    rd.onload = function () {
-      var b64 = String(rd.result).split(',')[1] || '';
-      var fid = 'f' + Math.random().toString(36).slice(2, 8);
-      var parts = Math.max(1, Math.ceil(b64.length / CHUNK_CHARS));
-      var meta = {
-        t: 'file', id: me.id, nick: me.nick, fid: fid,
-        name: f.name, size: f.size, mime: f.type || 'application/octet-stream', parts: parts
-      };
-      pub(T_ROOM(me.room), meta);
-      var card = showFile(me.nick, meta, 'me');
-      if (card) { card.a.textContent = '发送中 0/' + parts; card.a.style.opacity = '.7'; }
-      var i = 0;
-      (function next() {
-        if (i >= parts) {
-          if (card) {
-            card.a.href = URL.createObjectURL(f);
-            card.a.download = meta.name;
-            card.a.textContent = '下载';
-            card.a.style.opacity = '1';
-          }
-          toast('文件已发出：' + meta.name);
-          return;
-        }
-        var d = b64.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS);
-        pub(T_ROOM(me.room), { t: 'fc', id: me.id, fid: fid, i: i, d: d });
-        if (card) card.a.textContent = '发送中 ' + (i + 1) + '/' + parts;
-        i++;
-        setTimeout(next, 90);
-      })();
-    };
-    rd.readAsDataURL(f);
+    fs.forEach(function (f) { queueSend(f, force); });
   };
+
+  /* 拖进聊天框、在里面 Ctrl+V 粘贴截图，直接发 */
+  (function () {
+    var box = $('chat');
+    if (box) {
+      ['dragenter', 'dragover'].forEach(function (t) {
+        box.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); box.classList.add('drop'); });
+      });
+      ['dragleave', 'drop'].forEach(function (t) {
+        box.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); box.classList.remove('drop'); });
+      });
+      box.addEventListener('drop', function (e) {
+        var fs = e.dataTransfer && e.dataTransfer.files;
+        if (!fs || !fs.length) return;
+        Array.prototype.forEach.call(fs, function (f) { queueSend(f); });
+      });
+    }
+    document.addEventListener('paste', function (e) {
+      var panel = $('mppanel');
+      if (!panel || !panel.classList.contains('on')) return;
+      var it = e.clipboardData && e.clipboardData.items;
+      if (!it) return;
+      for (var i = 0; i < it.length; i++) {
+        if (it[i].kind === 'file') {
+          var f = it[i].getAsFile();
+          if (f) queueSend(f, /^image\//.test(f.type) ? 'img' : undefined);
+        }
+      }
+    });
+  })();
 
   /* ---- 对外接口 ---- */
   window.mpSend = function () {
