@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正在加载 Minecraft IR a1.2.6 · 我的世界网页版</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0f16;color:#e6edf3;
+    font:14px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .wrap{width:min(560px,86vw);text-align:center;}
+  .badge{display:inline-block;font-size:11px;letter-spacing:.16em;color:#7ee081;
+    border:1px solid rgba(126,224,129,.45);border-radius:3px;padding:2px 8px;margin-bottom:14px;}
+  h1{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:.02em;}
+  h1 b{background:linear-gradient(90deg,#7ee081,#57c8ff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:#8b97a6;font-size:12.5px;margin-bottom:22px;}
+  .bar{height:10px;border-radius:5px;background:#161d28;border:1px solid #22303f;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#57c8ff,#7ee081);transition:width .18s linear;}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:#8b97a6;margin-top:8px;font-variant-numeric:tabular-nums;}
+  .tip{margin-top:22px;font-size:12px;color:#6d7a8a;line-height:1.8;}
+  .tip b{color:#a9b6c4;font-weight:600;}
+  .err{color:#ff9a9a;font-size:13px;margin-top:14px;display:none;}
+  .err button{margin-top:10px;background:#1b2532;color:#e6edf3;border:1px solid #2c3b4c;
+    border-radius:5px;padding:6px 16px;font-size:13px;cursor:pointer;}
+  .foot{position:fixed;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:#4a5766;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">HKC · 我的世界网页版</div>
+  <h1>Minecraft <b>IR a1.2.6</b></h1>
+  <div class="sub" id="step">正在准备…</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="meta"><span id="mleft">0.0 MB / 5.17 MB</span><span id="mright">&nbsp;</span></div>
+  <div class="tip">
+    Eaglercraft 构建，压缩后 5.17MB，边下边解压。<br>
+    <b>只需等这一次</b>，之后浏览器会直接从缓存读。
+  </div>
+  <div class="err" id="err"><span id="errmsg"></span><br><button onclick="location.reload()">重试</button></div>
+</div>
+<div class="foot">分片加载 · HKC 团队</div>
+
+<script>
+(function () {
+  var TOTAL = 5418389;
+  var PARTS = ['big/eaglercraft-ir-a1-2-6.p1'];
+  var $ = function (id) { return document.getElementById(id); };
+  var t0 = Date.now(), got = 0, last = 0, lastT = t0;
+
+  function mb(n) { return (n / 1048576).toFixed(1); }
+  function paint() {
+    var pct = Math.min(100, got / TOTAL * 100);
+    $('fill').style.width = pct.toFixed(1) + '%';
+    $('mleft').textContent = mb(got) + ' MB / ' + mb(TOTAL) + ' MB';
+    var now = Date.now();
+    if (now - lastT > 500) {
+      var speed = (got - last) / ((now - lastT) / 1000);
+      last = got; lastT = now;
+      if (speed > 1024) {
+        var left = (TOTAL - got) / speed;
+        $('mright').textContent = mb(speed) + ' MB/s · 约 ' + Math.ceil(left) + 's';
+      } else { $('mright').textContent = '连接中…'; }
+    }
+  }
+
+  function fail(msg) {
+    $('step').textContent = '加载失败';
+    $('err').style.display = 'block';
+    $('errmsg').textContent = msg;
+  }
+
+  async function run() {
+    if (!('DecompressionStream' in window)) return fail('这个浏览器不支持解压流，请换 Chrome 或 Edge 最新版。');
+    var chunks = [];
+    for (var i = 0; i < PARTS.length; i++) {
+      $('step').textContent = '正在下载分片 ' + (i + 1) + ' / ' + PARTS.length;
+      var res = await fetch(PARTS[i], { cache: 'default' });
+      if (!res.ok) throw new Error('分片 ' + (i + 1) + ' 下载失败（HTTP ' + res.status + '）');
+      var reader = res.body.getReader();
+      while (true) {
+        var r = await reader.read();
+        if (r.done) break;
+        chunks.push(r.value);
+        got += r.value.length;
+        paint();
+      }
+    }
+    $('step').textContent = '正在解压客户端…';
+    $('fill').style.width = '100%';
+    var gz = new Blob(chunks);
+    chunks = null;
+    var stream = gz.stream().pipeThrough(new DecompressionStream('gzip'));
+    var out = await new Response(stream).blob();
+    $('step').textContent = '正在启动游戏…';
+    var url = URL.createObjectURL(new Blob([out], { type: 'text/html' }));
+    out = null;
+    location.replace(url);
+  }
+
+  run().catch(function (e) { fail(String(e && e.message || e)); });
+})();
+</script>
+</body>
+</html>
